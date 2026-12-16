@@ -133,10 +133,31 @@ section { scroll-margin-top: 24px; }
 /* RTL: the jet sits on the left and faces the text, the scrim comes from the right */
 html[dir="rtl"] #hero-canvas { transform: scaleX(-1); }
 html[dir="rtl"] .hero-stage::after { background: linear-gradient(270deg, rgba(5, 12, 28, 0.92) 0%, rgba(5, 12, 28, 0.7) 34%, rgba(5, 12, 28, 0) 62%); }
-html[dir="rtl"] .hero-fallback { padding-inline-start: 0; padding-inline-end: 40%; }
 .hero-fallback { position: absolute; inset: 0; display: none; place-items: center; padding-inline-start: 40%; }
 .hero-fallback svg { width: min(300px, 40%); fill: rgba(122, 167, 255, 0.5); }
 .hero-stage.no-webgl .hero-fallback { display: grid; }
+
+/* loading state: the jet is drawn as an outline while the real model downloads */
+.hero-loader { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding-inline-start: 40%; pointer-events: none; transition: opacity 0.7s var(--ease), visibility 0.7s; }
+.hero-stage.ready .hero-loader, .hero-stage.no-webgl .hero-loader { opacity: 0; visibility: hidden; }
+.ld-art { position: relative; width: min(200px, 30vw); display: grid; place-items: center; }
+.ld-ring { position: absolute; width: 128%; aspect-ratio: 1; border-radius: 50%; border: 1px dashed rgba(122, 167, 255, 0.35); animation: ldSpin 14s linear infinite; }
+.ld-ring::after { content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #7aa7ff; box-shadow: 0 0 12px #7aa7ff; }
+.ld-jet { position: relative; width: 100%; overflow: visible; }
+.ld-jet path { fill: rgba(122, 167, 255, 0.08); stroke: #7aa7ff; stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ldDraw 2.4s var(--ease) infinite alternate; }
+.ld-scan { stroke: rgba(160, 205, 255, 0.85); stroke-width: 1.4; animation: ldScan 2.4s ease-in-out infinite alternate; filter: drop-shadow(0 0 4px #7aa7ff); }
+.ld-text { position: relative; display: flex; gap: 12px; align-items: baseline; font-family: var(--mono, ui-monospace, monospace); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #b8d0ff; }
+.ld-text b { font-weight: 600; color: #fff; min-width: 3.2em; text-align: end; font-variant-numeric: tabular-nums; }
+html[lang="ar"] .ld-text { letter-spacing: 0; font-family: inherit; }
+.ld-bar { position: relative; width: min(220px, 40%); height: 3px; border-radius: 3px; background: rgba(122, 167, 255, 0.16); overflow: hidden; }
+.ld-bar i { position: absolute; inset: 0; width: calc(8% + var(--p, 0) * 92%); border-radius: inherit; background: linear-gradient(90deg, #2f6fe8, #8fb8ff); transition: width 0.4s var(--ease); }
+.ld-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent); transform: translateX(-100%); animation: ldShine 1.3s linear infinite; }
+html[dir="rtl"] .ld-bar i { inset-inline-start: 0; }
+@keyframes ldSpin { to { transform: rotate(360deg); } }
+@keyframes ldDraw { from { stroke-dashoffset: 1; } 55%, to { stroke-dashoffset: 0; } }
+@keyframes ldScan { from { transform: translateY(6px); } to { transform: translateY(246px); } }
+@keyframes ldShine { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .ld-ring, .ld-scan, .ld-bar i::after { animation: none; } .ld-jet path { animation: none; stroke-dashoffset: 0; } }
 
 .hero-content { position: relative; z-index: 2; width: min(520px, 54%); padding: 56px 0 56px 48px; padding-inline: 48px 0; }
 .hero-kicker { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: #b8c9e8; margin-bottom: 22px; }
@@ -371,6 +392,8 @@ html[dir="rtl"] .flight b { transform: translateX(50%) rotate(-90deg); }
     .hero-stage { position: relative; inset: auto; height: min(360px, 78vw); order: -1; }
     .hero-stage::after, html[dir="rtl"] .hero-stage::after { background: linear-gradient(0deg, #071429 0%, rgba(7, 20, 41, 0) 38%); }
     .hero-fallback { padding-inline-start: 0; }
+    .hero-loader { padding: 0 0 46px; gap: 20px; }
+    .ld-art { width: min(120px, 32vw); }
     .hero-content { width: 100%; padding: 12px 24px 36px; text-align: center; }
     .hero-kicker { justify-content: center; }
     .hero-description { margin-inline: auto; }

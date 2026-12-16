@@ -137,7 +137,11 @@ export function initHero(host, canvas) {
     swap(wrap);
   }
 
-  new GLTFLoader().load('assets/su30.glb', useModel, undefined, useProcedural);
+  // real download progress drives the loading bar of the hero
+  const pctEl = host.querySelector('.ld-pct');
+  const progress = (p) => { host.style.setProperty('--p', p.toFixed(3)); if (pctEl) pctEl.textContent = Math.round(p * 100) + '%'; };
+  new GLTFLoader().load('assets/su30.glb', g => { progress(1); useModel(g); },
+    e => progress(Math.min(0.97, e.loaded / (e.total || 1589484))), useProcedural);
 
   /* clouds */
   const cloudTex = [cloudTexture(3), cloudTexture(17), cloudTexture(41)];
