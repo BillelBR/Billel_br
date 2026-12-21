@@ -22,7 +22,7 @@ export function createCollab(canvas, ui = {}) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { return null; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.toneMapping = THREE.NeutralToneMapping;   // keeps the lime and the paper white true
   renderer.toneMappingExposure = 1;
   canvas.style.touchAction = 'pan-y';
@@ -53,7 +53,7 @@ export function createCollab(canvas, ui = {}) {
       const fill = String(path.userData.style.fill || '').toLowerCase();
       const isSpark = fill.includes('f0f879');
       SVGLoader.createShapes(path).forEach(shape => {
-        const g = new THREE.ExtrudeGeometry(shape, { depth: 5.5, bevelEnabled: true, bevelThickness: .55, bevelSize: .45, bevelSegments: 4, curveSegments: 14 });
+        const g = new THREE.ExtrudeGeometry(shape, { depth: 5.5, bevelEnabled: true, bevelThickness: .55, bevelSize: .45, bevelSegments: 3, curveSegments: 10 });
         g.computeBoundingBox();
         const c = g.boundingBox.getCenter(new THREE.Vector3());
         g.translate(-c.x, -c.y, -c.z);
@@ -62,8 +62,8 @@ export function createCollab(canvas, ui = {}) {
         mark.add(mesh);
         parts.push({
           mesh, spark: isSpark, home: mesh.position.clone(), lift: 0,
-          off: new THREE.Vector3(rnd(-34, 34), rnd(-26, 26), rnd(30, 80)),
-          rot: new THREE.Vector3(rnd(-2.4, 2.4), rnd(-2.4, 2.4), rnd(-1.2, 1.2))
+          off: new THREE.Vector3(rnd(-16, 16), rnd(-12, 12), rnd(6, 20)),
+          rot: new THREE.Vector3(rnd(-1.1, 1.1), rnd(-1.1, 1.1), rnd(-.5, .5))
         });
       });
     });
@@ -124,6 +124,7 @@ export function createCollab(canvas, ui = {}) {
   /* state */
   let prog = 0, w = 1, h = 1, hovered = -1, scl = 1, tiltX = 0, tiltY = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) prog = 1;
   function resize() {
     w = canvas.clientWidth || 600; h = canvas.clientHeight || 480;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -174,7 +175,7 @@ export function createCollab(canvas, ui = {}) {
       p.lift = lerp(p.lift, hovered === i ? 1 : 0, k);
       p.mesh.position.set(p.home.x + p.off.x * a, p.home.y + p.off.y * a, p.home.z + p.off.z * a + p.lift * 7);
       p.mesh.rotation.set(p.rot.x * a, p.rot.y * a, p.rot.z * a + (p.spark ? t * 0 : 0));
-      p.mesh.scale.setScalar(.2 + .8 * ease(clamp(prog * 3 - (i / n), 0, 1)) + p.lift * .06);
+      p.mesh.scale.setScalar(.6 + .4 * ease(clamp(prog * 3 - (i / n), 0, 1)) + p.lift * .06);
     });
     limeMat.emissiveIntensity = .5 + (hovered >= 0 && parts[hovered] && parts[hovered].spark ? .9 : 0) + boost * 2.2 + (reduced ? 0 : Math.sin(t * 2.4) * .12);
     paperMat.emissiveIntensity = .12 + (hovered >= 0 ? .08 : 0) + boost * .25;
@@ -207,7 +208,7 @@ export function createCollab(canvas, ui = {}) {
 
   return {
     frame, resize,
-    setProgress(p) { prog = clamp(p, 0, 1); },
+    setProgress(p) { prog = Math.max(prog, clamp(p, 0, 1)); },   // one way: once the logo is built it stays built
     poke() { shock(); }
   };
 }

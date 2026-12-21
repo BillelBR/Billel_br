@@ -1,6 +1,6 @@
-import { createStage } from './scene.js?v=5';
-import { createLab } from './lab.js?v=5';
-import { createCollab } from './collab.js?v=5';
+import { createStage } from './scene.js?v=6';
+import { createLab } from './lab.js?v=6';
+import { createCollab } from './collab.js?v=6';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -294,7 +294,7 @@ ScrollTrigger.create({
 
 /* ───────── collab: scroll assembles the logo ───────── */
 if (collab) {
-  ScrollTrigger.create({ trigger: '.collab-stage', start: 'top 98%', end: 'center 56%', scrub: .5, onUpdate: s => collab.setProgress(s.progress) });
+  ScrollTrigger.create({ trigger: '.collab-stage', start: 'top 100%', end: 'center 78%', scrub: .3, onUpdate: s => collab.setProgress(s.progress) });
 }
 zone('#positiv', 'positiv', 'top 60%', 'bottom 50%');
 $$('.fact').forEach((el, i) => gsap.from(el, { opacity: 0, x: -34, duration: .9, delay: i * .05, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
