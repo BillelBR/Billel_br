@@ -1,284 +1,475 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Billel Bouras | Web Developer & Graphic Designer</title>
-    <meta name="description" content="Billel Bouras, web developer and graphic designer from Blida, Algeria. Responsive websites, WordPress, branding and UI/UX.">
-    <meta name="theme-color" content="#1a63e6">
-    <link rel="icon" href="logo.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
-    <script>
-        // set theme and language before first paint, so the page never flashes
-        (function () {
-            try {
-                if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark-pre');
-                var l = localStorage.getItem('lang');
-                if (l === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
-            } catch (e) {}
-        })();
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billel Bouras × Positiv | Web, SaaS &amp; 3D</title>
+<meta name="description" content="Billel Bouras is a full-stack developer and graphic designer. He builds websites, SaaS products and real-time 3D, builds the platform, website and apps for Positiv, an embedded creative team for channel partners, and learns Blender for fun.">
+<meta name="theme-color" content="#05060a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Billel Bouras × Positiv | Web, SaaS, 3D &amp; Design">
+<meta property="og:description" content="Full-stack developer and designer building websites, SaaS products and interactive 3D, in collaboration with Positiv. Available for freelance.">
+<meta property="og:image" content="https://billelbr.github.io/Billel_br/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+<noscript><style>#loader{display:none}</style></noscript>
 </head>
-
 <body>
-    <div class="flight" aria-hidden="true"><i></i><b class="fa-solid fa-jet-fighter-up"></b></div>
 
-    <div class="portfolio-container">
+<div id="loader" aria-hidden="true">
+  <div class="loader-inner">
+    <span class="loader-count"><b id="loadNum">0</b>%</span>
+    <span class="loader-label">Loading</span>
+    <span class="loader-bar"><i id="loadBar"></i></span>
+  </div>
+</div>
 
-        <!-- ===== Sidebar (drawer on small screens) ===== -->
-        <aside class="left-sidebar" id="sidebar" aria-label="Profile">
-            <div class="sb-top">
-                <span class="sb-brand"><span class="sb-mark">BB</span><span class="sb-brand-text">billel.br</span></span>
-                <button class="sb-close" id="sb-close" type="button" aria-label="Close menu" data-i18n-aria="a_close"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><i></i></div>
+<div class="cursor" aria-hidden="true"><i class="c-dot"></i><i class="c-ring"><span></span></i></div>
 
-            <div class="sb-scroll">
-                <div class="profile-section">
-                    <div class="profile-image"><img src="profile-image.jpg" alt="Billel Bouras" width="400" height="400"></div>
-                    <h1 class="profile-name" data-i18n="p_name">Billel Bouras</h1>
-                    <p class="profile-title" data-i18n="p_title">Web Developer &amp; Graphic Designer</p>
-                    <p class="profile-status"><span class="dot"></span><span data-i18n="p_status">Available for freelance</span></p>
-                </div>
+<header class="nav" id="nav">
+  <a class="brand" href="#home" aria-label="Billel Bouras, back to top"><img src="assets/logo.webp" alt="" width="34" height="34"><span>Billel<em>.br</em></span><span class="brand-x" aria-hidden="true">× Positiv</span></a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#expertise" data-link>Expertise</a>
+    <a href="#work" data-link>Work</a>
+    <a href="#positiv" data-link>Positiv</a>
+    <a href="#lab" data-link>3D Lab</a>
+    <a href="#services" data-link>Services</a>
+    <a href="#about" data-link>About</a>
+    <a href="#contact" data-link>Contact</a>
+  </nav>
+  <a class="btn btn-sm" href="#contact" data-magnetic><span>Let's talk</span></a>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+</header>
 
-                <a href="bouras billel - Web Developer & Graphic Designer - CV.pdf" download class="download-cv-btn">
-                    <i class="fas fa-download"></i><span data-i18n="p_cv">Download CV</span>
-                </a>
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a href="#expertise">Expertise</a><a href="#work">Work</a><a href="#positiv">Positiv</a><a href="#lab">3D Lab</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a>
+</div>
 
-                <div class="sb-block">
-                    <h3 class="sb-title" data-i18n="s_overview">Overview</h3>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name" data-i18n="s_web">Web Developer</span><span class="skill-percentage">79%</span></div><div class="progress-bar"><div class="progress-fill" data-width="79"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name" data-i18n="s_gd">Graphic Designer</span><span class="skill-percentage">85%</span></div><div class="progress-bar"><div class="progress-fill" data-width="85"></div></div></div>
-                    <div class="info-row"><span data-i18n="s_freelance">Freelance</span><b data-i18n="s_available">Available</b></div>
-                    <div class="info-row"><span data-i18n="s_address">Address</span><b data-i18n="s_city">Blida, Algeria</b></div>
-                </div>
+<main>
 
-                <div class="sb-block">
-                    <h3 class="sb-title" data-i18n="s_languages">Languages</h3>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name" data-i18n="l_ar">Arabic</span><span class="skill-percentage">100%</span></div><div class="progress-bar"><div class="progress-fill" data-width="100"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name" data-i18n="l_fr">French</span><span class="skill-percentage">70%</span></div><div class="progress-bar"><div class="progress-fill" data-width="70"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name" data-i18n="l_en">English</span><span class="skill-percentage">50%</span></div><div class="progress-bar"><div class="progress-fill" data-width="50"></div></div></div>
-                </div>
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div class="hero-meta">
+      <span class="dot-live"></span> Available for freelance
+    </div>
+    <a class="collab-chip reveal" href="#positiv"><b>Billel</b><i>×</i><b>Positiv</b><span>Building its platform, site &amp; apps</span><em aria-hidden="true">→</em></a>
+    <p class="kicker reveal">Full-stack developer · UI/UX &amp; graphic designer</p>
+    <h1 class="hero-title" aria-label="I build websites, SaaS platforms and real-time 3D">
+      <span class="ln"><span>I build websites,</span></span>
+      <span class="ln"><span class="grad">SaaS platforms</span></span>
+      <span class="ln"><span>and real-time 3D.</span></span>
+    </h1>
+    <p class="hero-sub reveal">I'm <strong>Billel Bouras</strong>. I work with <strong>Positiv</strong>, an embedded creative team for channel partners, on its platform, its website and its apps, and I take on freelance projects of my own.</p>
+    <div class="hero-cta reveal">
+      <a class="btn" href="#work" data-magnetic><span>See my work</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="assets/Billel-Bouras-CV.pdf" download data-magnetic><span>Download CV</span></a>
+    </div>
+    <ul class="hero-pillars reveal" aria-label="What I do">
+      <li><a href="#expertise">Web</a></li>
+      <li><a href="#expertise">SaaS</a></li>
+      <li><a href="#expertise">3D</a></li>
+      <li><a href="#expertise">Design</a></li>
+    </ul>
+    <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+  </div>
+</section>
 
-                <div class="sb-block">
-                    <h3 class="sb-title" data-i18n="s_skills">Skills</h3>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">HTML</span><span class="skill-percentage">90%</span></div><div class="progress-bar"><div class="progress-fill" data-width="90"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">CSS</span><span class="skill-percentage">80%</span></div><div class="progress-bar"><div class="progress-fill" data-width="80"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">JavaScript</span><span class="skill-percentage">80%</span></div><div class="progress-bar"><div class="progress-fill" data-width="80"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">PHP</span><span class="skill-percentage">75%</span></div><div class="progress-bar"><div class="progress-fill" data-width="75"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">MySQL</span><span class="skill-percentage">65%</span></div><div class="progress-bar"><div class="progress-fill" data-width="65"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">WordPress</span><span class="skill-percentage">85%</span></div><div class="progress-bar"><div class="progress-fill" data-width="85"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">Canva</span><span class="skill-percentage">95%</span></div><div class="progress-bar"><div class="progress-fill" data-width="95"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">Adobe Illustrator</span><span class="skill-percentage">85%</span></div><div class="progress-bar"><div class="progress-fill" data-width="85"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">Adobe Photoshop</span><span class="skill-percentage">75%</span></div><div class="progress-bar"><div class="progress-fill" data-width="75"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">Adobe After Effects</span><span class="skill-percentage">70%</span></div><div class="progress-bar"><div class="progress-fill" data-width="70"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">Adobe Premiere Pro</span><span class="skill-percentage">79%</span></div><div class="progress-bar"><div class="progress-fill" data-width="79"></div></div></div>
-                    <div class="skill-item"><div class="skill-row"><span class="skill-name">Adobe XD</span><span class="skill-percentage">85%</span></div><div class="progress-bar"><div class="progress-fill" data-width="85"></div></div></div>
-                </div>
+<!-- ============ MARQUEE ============ -->
+<section class="marquee" aria-label="Tools I work with">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-set">
+      <span>Next.js</span><i>·</i><span>TypeScript</span><i>·</i><span>Three.js</span><i>·</i><span>GSAP</span><i>·</i><span>Supabase</span><i>·</i><span>Rust</span><i>·</i><span>Webflow</span><i>·</i><span>Framer</span><i>·</i><span>Figma</span><i>·</i><span>WordPress</span><i>·</i><span>After Effects</span><i>·</i><span>Illustrator</span><i>·</i>
+    </div>
+    <div class="marquee-set" aria-hidden="true">
+      <span>Next.js</span><i>·</i><span>TypeScript</span><i>·</i><span>Three.js</span><i>·</i><span>GSAP</span><i>·</i><span>Supabase</span><i>·</i><span>Rust</span><i>·</i><span>Webflow</span><i>·</i><span>Framer</span><i>·</i><span>Figma</span><i>·</i><span>WordPress</span><i>·</i><span>After Effects</span><i>·</i><span>Illustrator</span><i>·</i>
+    </div>
+  </div>
+</section>
 
-                <div class="sb-block">
-                    <h3 class="sb-title" data-i18n="s_life">Life skills / work experience</h3>
-                    <ul class="extra-skills">
-                        <li data-i18n="x_truck">Truck Mechanics</li>
-                        <li data-i18n="x_moto">Motorcycle delivery</li>
-                        <li data-i18n="x_carp">Carpentry</li>
-                        <li data-i18n="x_body">Car Body Repair</li>
-                    </ul>
-                </div>
-            </div>
-        </aside>
-        <div class="scrim" id="scrim"></div>
+<!-- ============ STATEMENT ============ -->
+<section class="statement" id="statement">
+  <div class="wrap">
+    <p class="label"><i></i> Profile</p>
+    <p class="statement-text" id="statementText">I design and I code. I trained in graphic arts, then taught myself to build websites, SaaS platforms, desktop apps and real-time 3D. I care about products that look right and work right, and I build them together with the team at Positiv.</p>
+    <dl class="stats">
+      <div><dt><b data-count="8">0</b>+</dt><dd>Featured projects</dd></div>
+      <div><dt><b data-count="4">0</b></dt><dd>Disciplines</dd></div>
+      <div><dt><b data-count="3">0</b></dt><dd>Languages: AR · FR · EN</dd></div>
+    </dl>
+  </div>
+</section>
 
-        <!-- ===== Main ===== -->
-        <main class="main-content">
+<!-- ============ EXPERTISE (pinned, drives the 3D shapes) ============ -->
+<section class="expertise" id="expertise">
+  <div class="pin">
+    <div class="wrap exp-grid">
+      <div class="exp-head">
+        <p class="label"><i></i> Expertise</p>
+        <div class="exp-index" aria-hidden="true"><span id="expNum">01</span><em>/ 04</em></div>
+      </div>
 
-            <section class="hero-section" id="home">
-                <div class="hero-stage" id="hero-stage">
-                    <canvas id="hero-canvas" aria-label="Interactive 3D model of a Su-30 fighter" role="img"></canvas>
-                    <div class="hero-fallback" aria-hidden="true">
-                        <svg viewBox="0 0 240 260"><path d="M120 6C128 30 130 60 130 90L133 200 120 244 107 200 110 90C110 60 112 30 120 6Z"/><path d="M130 85 206 150 206 170 133 178ZM110 85 34 150 34 170 107 178Z"/><path d="M132 58 162 78 162 86 132 76ZM108 58 78 78 78 86 108 76Z"/><path d="M135 200 172 226 172 238 135 228ZM105 200 68 226 68 238 105 228Z"/></svg>
-                    </div>
-                    <div class="hero-loader" aria-hidden="true">
-                        <div class="ld-art"><div class="ld-ring"></div>
-                        <svg class="ld-jet" viewBox="0 0 240 260">
-                            <g pathLength="1">
-                                <path pathLength="1" d="M120 6C128 30 130 60 130 90L133 200 120 244 107 200 110 90C110 60 112 30 120 6Z"/>
-                                <path pathLength="1" d="M130 85 206 150 206 170 133 178ZM110 85 34 150 34 170 107 178Z"/>
-                                <path pathLength="1" d="M132 58 162 78 162 86 132 76ZM108 58 78 78 78 86 108 76Z"/>
-                                <path pathLength="1" d="M135 200 172 226 172 238 135 228ZM105 200 68 226 68 238 105 228Z"/>
-                            </g>
-                            <line class="ld-scan" x1="20" y1="0" x2="220" y2="0"/>
-                        </svg></div>
-                        <div class="ld-text"><span data-i18n="hud_loading">Loading 3D model</span><b class="ld-pct">0%</b></div>
-                        <div class="ld-bar"><i></i></div>
-                    </div>
-                    <div class="hud" aria-hidden="true">
-                        <span class="hud-c tl"></span><span class="hud-c tr"></span><span class="hud-c bl"></span><span class="hud-c br"></span>
-                        <div class="hud-tag">SU-30SM <i></i> <span data-i18n="hud_model">3D model</span></div>
-                        <div class="hud-read">
-                            <div><small>MACH</small><b id="hud-mach">0.82</b></div>
-                            <div><small>ALT</small><b id="hud-alt">8 400</b></div>
-                            <div><small>HDG</small><b id="hud-hdg">270</b></div>
-                            <div><small>G</small><b id="hud-g">1.0</b></div>
-                        </div>
-                        <div class="hud-hint" data-i18n="hud_hint">Move to steer. Hold for afterburner. Click to roll.</div>
-                    </div>
-                </div>
+      <div class="exp-panels">
+        <article class="panel is-active" data-i="0">
+          <h2>Web</h2>
+          <p class="panel-lead">Websites that load fast and feel alive.</p>
+          <p>Responsive sites, landing pages and WordPress builds, with scroll motion and WebGL where it earns its place. Clean HTML, careful CSS, no bloat.</p>
+          <ul class="chips"><li>HTML · CSS · JS</li><li>WordPress</li><li>Webflow</li><li>Framer</li><li>GSAP</li></ul>
+        </article>
+        <article class="panel" data-i="1">
+          <h2>SaaS</h2>
+          <p class="panel-lead">Products people log into every day.</p>
+          <p>Multi-role platforms with auth, permissions, real-time updates, billing logic and dashboards. Built secure by default, with the database doing the policing.</p>
+          <ul class="chips"><li>Next.js</li><li>TypeScript</li><li>Supabase</li><li>Postgres RLS</li><li>Tailwind</li></ul>
+        </article>
+        <article class="panel" data-i="2">
+          <h2>3D</h2>
+          <p class="panel-lead">Interactive 3D, right in the browser.</p>
+          <p>Real-time scenes, shaders, scroll-driven motion and mouse interaction. The background of this page is live WebGL, and so is the lab further down. Blender is my hobby: I love it and I am learning it.</p>
+          <ul class="chips"><li>Three.js</li><li>WebGL</li><li>GLSL shaders</li><li>glTF</li><li>Blender (learning)</li></ul>
+        </article>
+        <article class="panel" data-i="3">
+          <h2>Design</h2>
+          <p class="panel-lead">Brands and interfaces with a point of view.</p>
+          <p>Logos, visual identity, social campaigns, UI/UX and motion. The design background is why my code ships with better spacing, type and rhythm.</p>
+          <ul class="chips"><li>Figma</li><li>Illustrator</li><li>Photoshop</li><li>After Effects</li><li>Premiere</li></ul>
+        </article>
+      </div>
 
-                <div class="hero-content">
-                    <p class="hero-kicker"><span class="dot"></span><span data-i18n="h_kicker">Blida, Algeria · Freelancer</span></p>
-                    <h1 class="hero-title"><span data-i18n="h_im">I'm Billel BR</span><br><span class="highlight" id="typing" aria-live="off">Web Developer</span></h1>
-                    <p class="hero-description" data-i18n="h_desc">A web developer and graphic designer who loves turning ideas into clean code and eye-catching visuals. I build responsive websites and design creative brands that feel good and work even better.</p>
-                    <div class="hero-actions">
-                        <a class="hire-me-btn" href="#works"><span data-i18n="h_work">View my work</span><i class="fa-solid fa-arrow-right"></i></a>
-                        <a class="ghost-btn" href="#contact"><span data-i18n="h_contact">Contact me</span></a>
-                    </div>
-                </div>
-            </section>
+      <ol class="exp-steps" aria-hidden="true">
+        <li class="is-active"><i></i>Web</li><li><i></i>SaaS</li><li><i></i>3D</li><li><i></i>Design</li>
+      </ol>
+    </div>
+  </div>
+</section>
 
-            <section class="services-section" id="services">
-                <p class="section-index">01</p>
-                <h2 class="section-title" data-i18n="sv_title">My Services</h2>
-                <div class="services-grid">
-                    <article class="service-card reveal tilt"><div class="service-icon"><i class="fas fa-code"></i></div><h3 class="service-title" data-i18n="sv1_t">Web Development</h3><p class="service-description" data-i18n="sv1_d">Responsive websites, blogs, dashboards, and custom web solutions.</p></article>
-                    <article class="service-card reveal tilt"><div class="service-icon"><i class="fas fa-laptop-code"></i></div><h3 class="service-title" data-i18n="sv2_t">Frontend Development</h3><p class="service-description" data-i18n="sv2_d">Modern UI with HTML, CSS, JavaScript, and performance-focused layouts.</p></article>
-                    <article class="service-card reveal tilt"><div class="service-icon"><i class="fas fa-paint-brush"></i></div><h3 class="service-title" data-i18n="sv3_t">Graphic Design</h3><p class="service-description" data-i18n="sv3_d">Logos, branding, social media designs, and visual identity.</p></article>
-                    <article class="service-card reveal tilt"><div class="service-icon"><i class="fas fa-layer-group"></i></div><h3 class="service-title" data-i18n="sv4_t">UI / UX Design</h3><p class="service-description" data-i18n="sv4_d">Clean, user-friendly interfaces for websites and web apps.</p></article>
-                    <article class="service-card reveal tilt"><div class="service-icon"><i class="fab fa-wordpress"></i></div><h3 class="service-title" data-i18n="sv5_t">WordPress Development</h3><p class="service-description" data-i18n="sv5_d">Custom WordPress websites, themes, and content management.</p></article>
-                    <article class="service-card reveal tilt"><div class="service-icon"><i class="fas fa-tools"></i></div><h3 class="service-title" data-i18n="sv6_t">Website Maintenance</h3><p class="service-description" data-i18n="sv6_d">Updates, fixes, performance optimization, and technical support.</p></article>
-                </div>
-            </section>
-
-            <section class="testimonials-section" id="education">
-                <p class="section-index">02</p>
-                <h2 class="section-title" data-i18n="ed_title">Education &amp; Certifications</h2>
-                <div class="testimonials-grid">
-                    <article class="testimonial-card reveal tilt"><div class="testimonial-header"><div class="service-icon"><i class="fas fa-graduation-cap"></i></div><div class="client-info"><h4 class="client-name" data-i18n="ed1_t">Professional Training Degree</h4><p class="client-position" data-i18n="ed1_s">National Specialized Institute of Vocational Training, Blida</p></div></div><p class="testimonial-text" data-i18n="ed1_d">Specialized in graphic arts, printing industries, and digital media.</p></article>
-                    <article class="testimonial-card reveal tilt"><div class="testimonial-header"><div class="service-icon"><i class="fas fa-laptop-code"></i></div><div class="client-info"><h4 class="client-name" data-i18n="ed2_t">Web Development</h4><p class="client-position" data-i18n="ed2_s">Self-taught and practical projects</p></div></div><p class="testimonial-text" data-i18n="ed2_d">HTML, CSS, JavaScript, PHP, MySQL, responsive design, and real-world applications.</p></article>
-                    <article class="testimonial-card reveal tilt"><div class="testimonial-header"><div class="service-icon"><i class="fas fa-paint-brush"></i></div><div class="client-info"><h4 class="client-name" data-i18n="ed3_t">Graphic Design &amp; Branding</h4><p class="client-position" data-i18n="ed3_s">Freelance and self-learning</p></div></div><p class="testimonial-text" data-i18n="ed3_d">Logo design, visual identity, social media graphics using Adobe tools and Canva.</p></article>
-                </div>
-            </section>
-
-            <section class="works-section" id="works">
-                <p class="section-index">03</p>
-                <h2 class="section-title" data-i18n="w_title">Recent Work</h2>
-                <div class="filters" id="filters" role="tablist">
-                    <button class="on" data-f="all" type="button" data-i18n="w_all">All</button>
-                    <button data-f="web" type="button" data-i18n="w_web">Web &amp; Apps</button>
-                    <button data-f="design" type="button" data-i18n="w_design">Design</button>
-                </div>
-                <div class="portfolio-grid" id="projects">
-
-                    <article class="portfolio-card reveal tilt" data-c="web">
-                        <a class="portfolio-image" href="https://positiv.agency" target="_blank" rel="noopener"><img src="assets/positiv-site.jpg" alt="Positiv Agency website" loading="lazy"><span class="portfolio-overlay"><span class="view-details-btn" data-i18n="w_visit">Visit site</span></span></a>
-                        <div class="portfolio-content"><span class="portfolio-category" data-i18n="c_site">Website</span><h3 class="portfolio-title">Positiv Agency</h3><p class="portfolio-description" data-i18n="p1_d">The website of Positiv, an embedded creative team for channel partners: brand systems, sales assets, websites and campaigns.</p></div>
-                    </article>
-
-                    <article class="portfolio-card reveal tilt" data-c="web">
-                        <a class="portfolio-image" href="https://github.com/BillelBR/PositivStudio" target="_blank" rel="noopener"><span class="cover studio"><i class="t a"></i><i class="t b"></i><i class="t c"></i><i class="playhead"></i></span><span class="portfolio-overlay"><span class="view-details-btn" data-i18n="w_source">Source &amp; download</span></span></a>
-                        <div class="portfolio-content"><span class="portfolio-category" data-i18n="c_desktop">Desktop app · TypeScript</span><h3 class="portfolio-title">PositivStudio</h3><p class="portfolio-description" data-i18n="p2_d">A video editor for Windows that works with you and with AI: timeline editing, motion graphics, automatic subtitles and an assistant for repetitive edits. Everything runs on your computer.</p></div>
-                    </article>
-
-                    <article class="portfolio-card reveal tilt" data-c="web">
-                        <a class="portfolio-image" href="https://github.com/BillelBR/verba" target="_blank" rel="noopener"><span class="cover verba"><span class="typing-demo"><em class="pop">welcome <small>Tab</small></em>Hello and wel<b>c</b>…</span></span><span class="portfolio-overlay"><span class="view-details-btn" data-i18n="w_github">Source on GitHub</span></span></a>
-                        <div class="portfolio-content"><span class="portfolio-category" data-i18n="c_desktop_rust">Desktop app · Rust</span><h3 class="portfolio-title">Verba</h3><p class="portfolio-description" data-i18n="p3_d">A writing assistant for every app on your computer: word suggestions as you type, instant correction, offline translation between English, French and Arabic, and a wrong-keyboard fixer.</p></div>
-                    </article>
-
-                    <article class="portfolio-card reveal tilt" data-c="web">
-                        <a class="portfolio-image" href="https://billelbr.github.io/dzgoldprice/" target="_blank" rel="noopener"><img src="assets/dzgold.jpg" alt="Gold Algeria" loading="lazy"><span class="portfolio-overlay"><span class="view-details-btn" data-i18n="w_live">Open live</span></span></a>
-                        <div class="portfolio-content"><span class="portfolio-category" data-i18n="c_webapp">Web app</span><h3 class="portfolio-title">Gold Algeria</h3><p class="portfolio-description" data-i18n="p4_d">Live gold prices in Algeria for 18, 21, 22 and 24 carat, calculated for the parallel market, with charts and an Arabic / English switch.</p><a class="code-link" href="https://github.com/BillelBR/dzgoldprice" target="_blank" rel="noopener"><i class="fab fa-github"></i> <span data-i18n="w_code">Code</span></a></div>
-                    </article>
-
-                    <article class="portfolio-card reveal tilt" data-c="web">
-                        <a class="portfolio-image" href="https://code-assistant-arabic--billelbouras31.replit.app" target="_blank" rel="noopener"><img src="job1.png" alt="Canteen Management System" loading="lazy"><span class="portfolio-overlay"><span class="view-details-btn" data-i18n="w_live">Open live</span></span></a>
-                        <div class="portfolio-content"><span class="portfolio-category" data-i18n="c_webapp">Web app</span><h3 class="portfolio-title" data-i18n="p5_t">Canteen Management System</h3><p class="portfolio-description" data-i18n="p5_d">Complete system for managing meals, suppliers, stock, users and daily operations, with a dashboard and charts.</p></div>
-                    </article>
-
-                    <article class="portfolio-card reveal tilt" data-c="design">
-                        <a class="portfolio-image" href="https://www.behance.net/billelbouras" target="_blank" rel="noopener"><img src="wo1.png" alt="Visual identity" loading="lazy"><span class="portfolio-overlay"><span class="view-details-btn" data-i18n="w_behance">See on Behance</span></span></a>
-                        <div class="portfolio-content"><span class="portfolio-category" data-i18n="c_gd">Graphic Design</span><h3 class="portfolio-title" data-i18n="p6_t">Visual Identity &amp; Branding</h3><p class="portfolio-description" data-i18n="p6_d">Logo design, branding, and complete visual identity.</p></div>
-                    </article>
-
-                    <article class="portfolio-card reveal tilt" data-c="design">
-                        <a class="portfolio-image" href="https://www.behance.net/billelbouras" target="_blank" rel="noopener"><img src="ux.png" alt="UI UX design" loading="lazy"><span class="portfolio-overlay"><span class="view-details-btn" data-i18n="w_behance">See on Behance</span></span></a>
-                        <div class="portfolio-content"><span class="portfolio-category" data-i18n="c_ux">UI / UX Design</span><h3 class="portfolio-title" data-i18n="p7_t">UI / UX Design</h3><p class="portfolio-description" data-i18n="p7_d">User-centered interfaces and interactive web experiences.</p></div>
-                    </article>
-
-                    <article class="portfolio-card reveal tilt" data-c="design">
-                        <a class="portfolio-image" href="https://www.behance.net/billelbouras" target="_blank" rel="noopener"><img src="design-social.png" alt="Social media design" loading="lazy"><span class="portfolio-overlay"><span class="view-details-btn" data-i18n="w_behance">See on Behance</span></span></a>
-                        <div class="portfolio-content"><span class="portfolio-category" data-i18n="c_gd">Graphic Design</span><h3 class="portfolio-title" data-i18n="p8_t">Social Media Designs</h3><p class="portfolio-description" data-i18n="p8_d">Creative posts and marketing visuals for social platforms.</p></div>
-                    </article>
-                </div>
-            </section>
-
-            <section class="contact-section" id="contact">
-                <p class="section-index">04</p>
-                <h2 class="section-title" data-i18n="ct_title">Get In Touch</h2>
-                <div class="contact-content">
-                    <div class="contact-form-container reveal">
-                        <form class="contact-form" id="contact-form">
-                            <div class="form-group"><input type="text" id="name" class="form-control" placeholder="Your name" data-i18n-ph="ct_name" autocomplete="name" required></div>
-                            <div class="form-group"><input type="email" id="email" class="form-control" placeholder="Your email" data-i18n-ph="ct_email" autocomplete="email" required></div>
-                            <div class="form-group"><textarea id="message" class="form-control" rows="6" placeholder="Tell me about your project" data-i18n-ph="ct_msg" required></textarea></div>
-                            <button type="submit" class="send-message-btn"><i class="fas fa-paper-plane"></i><span data-i18n="ct_send">Send message</span></button>
-                        </form>
-                    </div>
-                    <div class="contact-info reveal">
-                        <div class="contact-item"><div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div><div class="contact-details"><h4 data-i18n="ct_addr">Address</h4><p data-i18n="s_city">Blida, Algeria</p></div></div>
-                        <a class="contact-item" href="mailto:billelbouras31@gmail.com"><div class="contact-icon"><i class="fas fa-envelope"></i></div><div class="contact-details"><h4 data-i18n="ct_mail">Email</h4><p><bdi dir="ltr">billelbouras31@gmail.com</bdi></p></div></a>
-                        <a class="contact-item" href="tel:+213797475913"><div class="contact-icon"><i class="fas fa-phone"></i></div><div class="contact-details"><h4 data-i18n="ct_phone">Phone</h4><p><bdi dir="ltr">+213 797 47 59 13</bdi></p></div></a>
-                        <div class="social-links">
-                            <a href="https://github.com/BillelBR" target="_blank" rel="noopener" class="social-link" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                            <a href="https://www.behance.net/billelbouras" target="_blank" rel="noopener" class="social-link" aria-label="Behance"><i class="fab fa-behance"></i></a>
-                            <a href="https://www.linkedin.com/in/billel-bouras-31216231b/" target="_blank" rel="noopener" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-                            <a href="https://api.whatsapp.com/send/?phone=213797475913&text=Salam+Billel%2C+je+veux+parler+avec+toi...&type=phone_number&app_absent=0" target="_blank" rel="noopener" class="social-link" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                            <a href="https://www.facebook.com/el.blidi.507" target="_blank" rel="noopener" class="social-link" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
-                            <a href="https://www.youtube.com/@Studio_Billel_Br" target="_blank" rel="noopener" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-                            <a href="https://instagram.com/billel_bouras" target="_blank" rel="noopener" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <!-- ===== Right menu (bottom bar on phones) ===== -->
-        <nav class="right-side" aria-label="Sections">
-            <ul class="right-menubar">
-                <li><a href="#home" class="active tooltip"><i class="fa-solid fa-house"></i><span class="tooltip-content" data-i18n="n_home">Home</span></a></li>
-                <li><a href="#services" class="tooltip"><i class="fa-solid fa-screwdriver-wrench"></i><span class="tooltip-content" data-i18n="n_services">Services</span></a></li>
-                <li><a href="#education" class="tooltip"><i class="fa-solid fa-school"></i><span class="tooltip-content" data-i18n="n_education">Education</span></a></li>
-                <li><a href="#works" class="tooltip"><i class="fa-solid fa-briefcase"></i><span class="tooltip-content" data-i18n="n_works">Works</span></a></li>
-                <li><a href="#contact" class="tooltip"><i class="fa-solid fa-envelope"></i><span class="tooltip-content" data-i18n="n_contact">Contact</span></a></li>
-            </ul>
-        </nav>
+<!-- ============ WORK (pinned horizontal gallery) ============ -->
+<section class="work" id="work">
+  <div class="work-pin">
+    <div class="work-head wrap">
+      <div>
+        <p class="label"><i></i> Selected work</p>
+        <h2 class="h2"><span class="ln"><span>Things I've built</span></span><span class="ln"><span class="grad">&amp; designed.</span></span></h2>
+      </div>
+      <div class="work-count" aria-hidden="true"><b id="workNum">01</b><em>/ 08</em></div>
     </div>
 
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-left"><p>&copy; <span id="yr">2026</span> <a href="https://github.com/BillelBR" target="_blank" rel="noopener">Billel BR</a>. <span data-i18n="f_rights">All rights reserved.</span></p></div>
-            <p class="footer-credit"><span data-i18n="f_model">3D model:</span> <a href="https://sketchfab.com/3d-models/su-30sm-lgb-russian-air-force-warno-mod-d073f4c0d0a5432099f458f6c3be1b16" target="_blank" rel="noopener">Su-30SM</a> by <a href="https://sketchfab.com/rran81" target="_blank" rel="noopener">rran81</a>, Sketchfab</p>
-            <nav class="footer-nav">
-                <a href="#home" data-i18n="n_home">Home</a><a href="#services" data-i18n="n_services">Services</a><a href="#education" data-i18n="n_education">Education</a><a href="#works" data-i18n="n_works">Works</a><a href="#contact" data-i18n="n_contact">Contact</a>
-            </nav>
+    <div class="work-track" id="workTrack">
+
+      <article class="card" data-cursor="Open">
+        <div class="card-media">
+          <div class="mock mock-os" aria-hidden="true">
+            <aside><i class="on"></i><i></i><i></i><i></i><i></i></aside>
+            <div class="mock-main">
+              <div class="mock-top"><b></b><span></span></div>
+              <div class="kpis"><div><small>Open</small><strong>24</strong></div><div><small>In review</small><strong>7</strong></div><div class="hl"><small>Hours left</small><strong>38h</strong></div></div>
+              <div class="chart"><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:80%"></i><i style="--h:58%"></i><i style="--h:92%"></i><i style="--h:70%"></i></div>
+              <div class="rows"><p><em></em><span></span><u>Review</u></p><p><em></em><span></span><u class="ok">Delivered</u></p></div>
+            </div>
+          </div>
         </div>
-    </footer>
+        <div class="card-body">
+          <div class="card-top"><span class="tag t-saas">SaaS platform</span><span class="priv">Private product</span></div>
+          <h3>POSITIV OS</h3>
+          <p>An operating system for a creative agency. Clients send requests, the team delivers, and everything is tracked in hours. Three roles (owner, team, client), a versioned review flow, files and brand system, reports, and full English, French and Arabic.</p>
+          <ul class="chips"><li>Next.js</li><li>TypeScript</li><li>Supabase</li><li>RLS</li><li>Tailwind</li></ul>
+        </div>
+      </article>
 
-    <!-- controls -->
-    <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu" data-i18n-aria="a_menu"><span></span><span></span><span></span></button>
+      <article class="card" data-cursor="Visit">
+        <div class="card-media"><img class="pimg" src="assets/positiv.webp" alt="Positiv Agency website hero: the embedded creative team for channel partners" loading="lazy" width="1400" height="875"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="tag t-web">Website</span></div>
+          <h3>Positiv Agency</h3>
+          <p>Marketing site for an embedded creative team that serves channel partners: brand systems, sales assets, websites and campaigns, presented with a bold type-led look.</p>
+          <ul class="chips"><li>Web design</li><li>Front-end</li><li>Brand</li></ul>
+          <div class="card-links"><a href="https://positiv.agency" target="_blank" rel="noopener">Live site <span>↗</span></a></div>
+        </div>
+      </article>
 
-    <div class="ctl">
-        <button type="button" id="lang-toggle" class="ctl-btn lang" aria-label="Language"><span class="en">EN</span><span class="ar">عر</span></button>
-        <button type="button" id="theme-toggle" class="ctl-btn" aria-label="Theme" data-i18n-aria="a_theme"><i class="fa-solid fa-sun"></i></button>
+      <article class="card" data-cursor="Open">
+        <div class="card-media">
+          <div class="mock mock-studio" aria-hidden="true">
+            <div class="studio-bar"><i></i><i></i><i></i><span>PositivStudio</span></div>
+            <div class="studio-body">
+              <div class="studio-preview"><div class="orb"></div><div class="play"></div></div>
+              <div class="studio-side"><p></p><p></p><p></p><p class="hl"></p></div>
+            </div>
+            <div class="studio-timeline">
+              <div class="trk"><b style="--w:34%;--l:4%"></b><b class="b2" style="--w:28%;--l:42%"></b><b style="--w:20%;--l:74%"></b></div>
+              <div class="trk"><b class="b3" style="--w:44%;--l:12%"></b><b class="b2" style="--w:30%;--l:60%"></b></div>
+              <div class="trk"><b class="b4" style="--w:70%;--l:6%"></b></div>
+              <span class="playhead"></span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="tag t-app">Desktop app</span></div>
+          <h3>PositivStudio</h3>
+          <p>A video editor for Windows with timeline editing, motion graphics, automatic subtitles and an AI assistant that takes over repetitive edits. Runs locally on your machine.</p>
+          <ul class="chips"><li>TypeScript</li><li>Windows</li><li>AI</li><li>Video</li></ul>
+          <div class="card-links"><a href="https://github.com/BillelBR/PositivStudio" target="_blank" rel="noopener">GitHub <span>↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="card" data-cursor="Open">
+        <div class="card-media">
+          <div class="mock mock-verba" aria-hidden="true">
+            <div class="verba-doc">
+              <p class="l1"><span>Bonjour, je </span><em>voudrais</em><span class="caret"></span></p>
+              <p class="l2"></p><p class="l3"></p>
+            </div>
+            <div class="verba-bar"><b>voudrais</b><b>veux</b><b>aimerais</b><i>EN</i><i class="on">FR</i><i>AR</i></div>
+            <div class="verba-fix"><span>مرحبا</span><u>→</u><span>Hello</span></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="tag t-app">Desktop app</span></div>
+          <h3>Verba</h3>
+          <p>A writing assistant that works across apps: word suggestions, instant correction, offline English / French / Arabic translation, and a fixer for text typed on the wrong keyboard layout.</p>
+          <ul class="chips"><li>Rust</li><li>Offline-first</li><li>NLP</li><li>AR · FR · EN</li></ul>
+          <div class="card-links"><a href="https://github.com/BillelBR/verba" target="_blank" rel="noopener">GitHub <span>↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="card" data-cursor="Open">
+        <div class="card-media">
+          <div class="mock mock-bridge" aria-hidden="true">
+            <div class="bb-tab"><i></i><i></i><i></i><span>Tab shared with Claude</span></div>
+            <div class="bb-pop">
+              <div class="bb-h"><b>Browser Bridge</b><u></u></div>
+              <small>for Claude Code and Claude Desktop</small>
+              <div class="bb-row"><span>Allow Claude to connect</span><i class="sw on"></i></div>
+              <div class="bb-share">Share this tab</div>
+              <div class="bb-row"><span>New tabs</span><i class="sw"></i></div>
+              <div class="bb-row"><span>File uploads</span><i class="sw"></i></div>
+            </div>
+            <div class="bb-log"><em>browser_snapshot</em><em>browser_click</em><em>browser_screenshot</em></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="tag t-web">Chrome extension</span></div>
+          <h3>Browser Bridge for Claude</h3>
+          <p>An open-source Chrome extension and local server that let Claude Code or Claude Desktop work in the tabs you choose to share: read a page, click, type, take screenshots. Off by default, local only, with your own blocked-sites list. An independent project, not made by Anthropic.</p>
+          <ul class="chips"><li>Chrome MV3</li><li>MCP</li><li>Node.js</li><li>Open source</li></ul>
+          <div class="card-links"><a href="https://github.com/BillelBR/Claude-in-Chrome-" target="_blank" rel="noopener">GitHub <span>↗</span></a><a href="https://github.com/BillelBR/Claude-in-Chrome-/releases/latest" target="_blank" rel="noopener">Download <span>↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="card" data-cursor="Visit">
+        <div class="card-media"><img class="pimg" src="assets/canteen.webp" alt="Canteen management dashboard with KPI cards, monthly purchase chart and stock table" loading="lazy" width="1400" height="787"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="tag t-saas">Web app</span></div>
+          <h3>Canteen Management</h3>
+          <p>Manages meals, suppliers, stock, users and daily operations of a canteen, with a dashboard, purchase charts and low-stock alerts.</p>
+          <ul class="chips"><li>Dashboard</li><li>Stock</li><li>Charts</li><li>PHP · MySQL</li></ul>
+          <div class="card-links"><a href="https://code-assistant-arabic--billelbouras31.replit.app" target="_blank" rel="noopener">Live <span>↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="card" data-cursor="Behance">
+        <div class="card-media"><img class="pimg" src="assets/social.webp" alt="Set of Arabic social media posts for a men's skincare line on a deep blue background" loading="lazy" width="1600" height="900"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="tag t-design">Graphic design</span></div>
+          <h3>Social Media Designs</h3>
+          <p>Arabic-first social campaign visuals: consistent grid, strong product focus and clear calls to action, built to stop the scroll.</p>
+          <ul class="chips"><li>Photoshop</li><li>Illustrator</li><li>Campaign</li></ul>
+          <div class="card-links"><a href="https://www.behance.net/billelbouras" target="_blank" rel="noopener">Behance <span>↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="card" data-cursor="Watch">
+        <div class="card-media"><img class="pimg" src="assets/video.webp" alt="Video editing session in Premiere Pro with a vertical promo clip and a multi-track timeline" loading="lazy" width="1400" height="756"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="tag t-design">Video &amp; motion</span></div>
+          <h3>Video &amp; Motion</h3>
+          <p>Short-form edits, typographic promos and motion graphics for social, cut and animated in Premiere Pro and After Effects.</p>
+          <ul class="chips"><li>Premiere Pro</li><li>After Effects</li><li>Motion</li></ul>
+          <div class="card-links"><a href="https://www.youtube.com/@Studio_Billel_Br" target="_blank" rel="noopener">YouTube <span>↗</span></a></div>
+        </div>
+      </article>
+
+      <a class="card card-end" href="https://www.behance.net/billelbouras" target="_blank" rel="noopener" data-cursor="Go">
+        <span class="end-kicker">There's more</span>
+        <span class="end-title">Full design<br>portfolio on<br><span class="grad">Behance</span></span>
+        <span class="end-arrow">↗</span>
+      </a>
     </div>
 
-    <div class="cursor" aria-hidden="true"><i class="r"></i><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i></div>
+    <div class="work-bar" aria-hidden="true"><i id="workBar"></i></div>
+  </div>
+</section>
 
-    <a href="#home" class="scroll-to-top" aria-label="Back to top" data-i18n-aria="a_top"><i class="fas fa-arrow-up"></i></a>
+<!-- ============ POSITIV COLLAB ============ -->
+<section class="collab" id="positiv">
+  <div class="wrap collab-grid">
+    <div class="collab-copy">
+      <p class="label"><i></i> Collaboration</p>
+      <h2 class="h2"><span class="ln"><span>Billel &times; Positiv.</span></span><span class="ln"><span class="grad">Built together.</span></span></h2>
+      <p class="collab-text reveal">I work with <strong>Positiv</strong>, an embedded creative team for channel partners. The team ships brand systems, sales assets, websites and campaigns. I build the platform, the website and the apps the team works with, so the creative work and the tools it runs on come from the same table.</p>
+      <ul class="facts">
+        <li class="fact"><span class="n">01</span><div><h3>POSITIV OS</h3><p>The platform where clients send requests, the team delivers and every hour is tracked.</p></div><em class="tag t-saas">SaaS</em></li>
+        <li class="fact"><span class="n">02</span><div><h3>positiv.agency</h3><p>The public site: bold, type-led and fast.</p></div><em class="tag t-web">Website</em></li>
+        <li class="fact"><span class="n">03</span><div><h3>PositivStudio</h3><p>A local video editor with timeline, subtitles and an AI assistant.</p></div><em class="tag t-app">Desktop app</em></li>
+      </ul>
+      <div class="hero-cta">
+        <a class="btn" href="https://positiv.agency" target="_blank" rel="noopener" data-magnetic><span>Visit positiv.agency</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        <a class="btn btn-ghost" href="#work" data-magnetic><span>See the projects</span></a>
+      </div>
+    </div>
+    <div class="lab-stage collab-stage" data-cursor="Spin">
+      <canvas id="collabCanvas" aria-label="The Positiv logo in 3D. It follows your cursor; click to spin it." role="img"></canvas>
+      <div class="lab-hud" aria-hidden="true"><span>POSITIV · LIVE WEBGL</span><span>Move · hover · click</span></div>
+      <div class="lab-hint" aria-hidden="true" id="collabHint">Move your mouse, then click</div>
+      <p class="lab-fallback" id="collabFallback" hidden>Your browser couldn't start WebGL, so this scene is off. The rest of the site works as usual.</p>
+    </div>
+  </div>
+</section>
 
-    <script src="script.js"></script>
+<!-- ============ 3D LAB ============ -->
+<section class="lab" id="lab">
+  <div class="wrap lab-grid">
+    <div class="lab-copy">
+      <p class="label"><i></i> 3D Lab</p>
+      <h2 class="h2"><span class="ln"><span>Real-time 3D,</span></span><span class="ln"><span class="grad">in your browser.</span></span></h2>
+      <p class="lab-text">This is <strong>Gyro Core</strong>, a model I built entirely in code with Three.js: geometry, PBR materials and motion. Drag to rotate; it assembles itself as you scroll in. <strong>Blender</strong> is my hobby: I love it and I am still learning it, so I added a viewer where you can drop a <strong>.glb</strong> and see it in the browser.</p>
+      <ol class="pipe" aria-label="3D pipeline">
+        <li><b>Blender</b><span>my hobby · learning</span></li>
+        <li><b>glTF / GLB</b><span>export</span></li>
+        <li><b>Three.js</b><span>shaders · light</span></li>
+        <li><b>Scroll + mouse</b><span>interaction</span></li>
+      </ol>
+      <div class="lab-ctrl" role="group" aria-label="3D controls">
+        <div class="ctrl-row"><span>Model</span>
+          <button class="chip-btn is-on" id="btnGyro" aria-pressed="true">Gyro Core</button>
+          <button class="chip-btn" id="btnLoad">Load a .glb from Blender</button>
+          <input type="file" id="glbFile" accept=".glb,model/gltf-binary" hidden>
+        </div>
+        <div class="ctrl-row" data-gyro><span>Material</span>
+          <button class="chip-btn is-on" data-mat="chrome" aria-pressed="true">Chrome</button>
+          <button class="chip-btn" data-mat="matte" aria-pressed="false">Matte</button>
+          <button class="chip-btn" data-mat="neon" aria-pressed="false">Neon</button>
+        </div>
+        <div class="ctrl-row"><span>View</span>
+          <button class="chip-btn is-on" id="btnSpin" aria-pressed="true">Auto-rotate</button>
+          <button class="chip-btn" id="btnWire" aria-pressed="false">Wireframe</button>
+          <button class="chip-btn" id="btnExplode" aria-pressed="false" data-gyro>Explode</button>
+        </div>
+        <div class="ctrl-row"><span>Light</span>
+          <button class="swatch is-on" data-light="#3d7bff" style="--c:#3d7bff" aria-label="Blue light" aria-pressed="true"></button>
+          <button class="swatch" data-light="#8b5cff" style="--c:#8b5cff" aria-label="Violet light" aria-pressed="false"></button>
+          <button class="swatch" data-light="#3de0ff" style="--c:#3de0ff" aria-label="Cyan light" aria-pressed="false"></button>
+          <button class="swatch" data-light="#ff9d4d" style="--c:#ff9d4d" aria-label="Amber light" aria-pressed="false"></button>
+        </div>
+      </div>
+      <p class="lab-note" id="labNote" role="status">Drop a <b>.glb</b> exported from Blender onto the viewer. It stays in your browser; nothing is uploaded.</p>
+    </div>
+    <div class="lab-stage" id="labStage" data-cursor="Drag">
+      <canvas id="labCanvas" aria-label="Interactive 3D model, drag to rotate" role="img"></canvas>
+      <div class="lab-hud" aria-hidden="true"><span id="labName">GYRO CORE · LIVE WEBGL</span><span id="labFps">— fps</span></div>
+      <div class="lab-hint" id="labHint" aria-hidden="true">Drag to rotate · drop a .glb</div>
+      <p class="lab-fallback" id="labFallback" hidden>Your browser couldn't start WebGL, so the 3D lab is off. The rest of the site works as usual.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="services" id="services">
+  <div class="wrap">
+    <p class="label"><i></i> Services</p>
+    <h2 class="h2"><span class="ln"><span>How I can help</span></span></h2>
+    <ul class="svc-list">
+      <li class="svc"><button class="svc-row" aria-expanded="false"><span class="n">01</span><span class="t">Web development</span><span class="x" aria-hidden="true"></span></button><div class="svc-body"><p>Responsive websites, blogs, dashboards and custom solutions, built clean and fast, in code or in Webflow.</p></div></li>
+      <li class="svc"><button class="svc-row" aria-expanded="false"><span class="n">02</span><span class="t">SaaS &amp; web apps</span><span class="x" aria-hidden="true"></span></button><div class="svc-body"><p>From idea to a working product: auth, roles, database, dashboards and the details in between.</p></div></li>
+      <li class="svc"><button class="svc-row" aria-expanded="false"><span class="n">03</span><span class="t">Interactive 3D &amp; motion</span><span class="x" aria-hidden="true"></span></button><div class="svc-body"><p>WebGL hero scenes, product viewers and scroll-driven animation that make a site memorable.</p></div></li>
+      <li class="svc"><button class="svc-row" aria-expanded="false"><span class="n">04</span><span class="t">UI/UX design</span><span class="x" aria-hidden="true"></span></button><div class="svc-body"><p>User-friendly interfaces for websites and web apps, from wireframes to polished screens.</p></div></li>
+      <li class="svc"><button class="svc-row" aria-expanded="false"><span class="n">05</span><span class="t">Branding &amp; graphic design</span><span class="x" aria-hidden="true"></span></button><div class="svc-body"><p>Logos, visual identity, social media and print: one consistent look across every touchpoint.</p></div></li>
+      <li class="svc"><button class="svc-row" aria-expanded="false"><span class="n">06</span><span class="t">WordPress &amp; maintenance</span><span class="x" aria-hidden="true"></span></button><div class="svc-body"><p>Custom themes, content management, updates, fixes, optimization and technical support.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <figure class="about-photo" data-cursor="Hi">
+      <div class="photo-frame"><img src="assets/billel.webp" alt="Portrait of Billel Bouras" width="800" height="800" loading="lazy"></div>
+      <figcaption><span>Billel Bouras</span><em>Developer &amp; designer</em></figcaption>
+    </figure>
+    <div class="about-copy">
+      <p class="label"><i></i> About</p>
+      <h2 class="h2"><span class="ln"><span>Pixels, code,</span></span><span class="ln"><span class="grad">and hands-on grit.</span></span></h2>
+      <p class="reveal">I started in graphic arts, printing and digital media, then taught myself to build for the web by shipping real projects. Today I work across design and engineering, so the person drawing the interface is the same one wiring it up.</p>
+      <p class="reveal">Before screens, I worked with my hands: truck mechanics, carpentry, car body repair, motorcycle delivery. It taught me patience, how things are put together, and that a finished job matters more than a clever idea.</p>
+      <ol class="timeline">
+        <li><span class="when">Training</span><h3>Professional Training Degree</h3><p>National Specialized Institute of Vocational Training: graphic arts, printing and digital media.</p></li>
+        <li><span class="when">Self-taught</span><h3>Web development</h3><p>HTML, CSS, JavaScript, PHP, MySQL, WordPress and Webflow, then Next.js, TypeScript, Supabase, Three.js, learned through practical projects. Blender is my hobby, and I am learning it.</p></li>
+        <li><span class="when">Now</span><h3>Freelance developer &amp; designer</h3><p>Building Positiv's platform, website and apps, plus web, SaaS and brand design for clients and my own products: PositivStudio and Verba.</p></li>
+      </ol>
+      <div class="langs"><span>Arabic · native</span><span>French · good</span><span>English · working</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <p class="label"><i></i> Get in touch</p>
+    <h2 class="mega"><span class="ln"><span>Let's build</span></span><span class="ln"><span class="grad">something that</span></span><span class="ln"><span>moves.</span></span></h2>
+    <div class="contact-grid">
+      <div class="contact-links">
+        <a class="mail" href="mailto:billelbouras31@gmail.com" data-magnetic><span>billelbouras31@gmail.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        <div class="contact-rows">
+          <a href="tel:+213797475913">+213 797 47 59 13</a>
+          <a href="https://api.whatsapp.com/send/?phone=213797475913&amp;text=Salam+Billel%2C+I+saw+your+portfolio+and+I%27d+like+to+talk." target="_blank" rel="noopener">WhatsApp ↗</a>
+        </div>
+        <ul class="socials">
+          <li><a href="https://github.com/BillelBR" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.behance.net/billelbouras" target="_blank" rel="noopener">Behance</a></li>
+          <li><a href="https://www.linkedin.com/in/billel-bouras-31216231b/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://www.youtube.com/@Studio_Billel_Br" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://instagram.com/billel_bouras" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/el.blidi.507" target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+      <form class="form" id="contactForm" novalidate>
+        <label><span>Your name</span><input name="name" type="text" autocomplete="name" required></label>
+        <label><span>Your email</span><input name="email" type="email" autocomplete="email" required></label>
+        <label><span>Tell me about the project</span><textarea name="msg" rows="4" required></textarea></label>
+        <button class="btn" type="submit" data-magnetic><span>Send message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="form-note" id="formNote" role="status">This opens your email app with the message ready to send.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-row">
+    <span>© 2026 Billel Bouras</span>
+    <span>Available for freelance</span>
+    <a href="#home" data-top>Back to top ↑</a>
+  </div>
+  <div class="foot-mega" aria-hidden="true">BILLEL BR</div>
+</footer>
+
 </body>
 </html>
