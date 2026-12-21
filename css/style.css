@@ -61,9 +61,9 @@ main,footer{position:relative;z-index:1}
 /* ───────── nav ───────── */
 .nav{position:fixed;top:14px;left:50%;translate:-50% 0;z-index:80;width:min(1080px,calc(100% - 28px));display:flex;align-items:center;gap:1rem;padding:.55rem .6rem .55rem 1rem;border-radius:999px;background:rgba(10,12,20,.55);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);transition:background .3s}
 .brand{display:flex;align-items:center;gap:.6rem;font-family:var(--f-d);font-weight:700;letter-spacing:-.02em}
-.brand-pos{width:auto;height:17px;display:block}
+.brand{gap:.95rem}
+.brand-pos{width:auto;height:19px;display:block;filter:none;mix-blend-mode:normal;opacity:1}
 .brand em{font-style:normal;color:var(--cyan)}
-.brand-x{color:var(--mute);font:500 .9rem var(--f-m);margin:0 .05rem}
 .nav-links{display:flex;gap:.2rem;margin-inline:auto}
 .nav-links a{position:relative;padding:.45rem .9rem;font-size:.9rem;color:var(--mute);border-radius:999px;transition:color .25s,background .25s}
 .nav-links a:hover{color:var(--ink)}
