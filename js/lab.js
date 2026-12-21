@@ -22,8 +22,8 @@ export function createLab(canvas, ui) {
   scene.environmentIntensity = .7;
 
   const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(4, 6, 5); scene.add(key);
-  const lightA = new THREE.PointLight(0x3d7bff, 70, 16); lightA.position.set(3.5, 2, 3); scene.add(lightA);
-  const lightB = new THREE.PointLight(0x3d7bff, 40, 16); lightB.position.set(-3.5, -1, -3); scene.add(lightB);
+  const lightA = new THREE.PointLight(0x6a3bff, 70, 16); lightA.position.set(3.5, 2, 3); scene.add(lightA);
+  const lightB = new THREE.PointLight(0x6a3bff, 40, 16); lightB.position.set(-3.5, -1, -3); scene.add(lightB);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = .07;
@@ -33,10 +33,10 @@ export function createLab(canvas, ui) {
   canvas.style.touchAction = 'pan-y'; // let the page scroll vertically on touch screens
 
   /* materials */
-  const matMain = new THREE.MeshPhysicalMaterial({ color: 0xcfd8ff, metalness: 1, roughness: .14, clearcoat: 1, clearcoatRoughness: .08 });
-  const matCore = new THREE.MeshPhysicalMaterial({ color: 0x9fb4ff, metalness: 1, roughness: .08, clearcoat: 1 });
-  const matGlow = new THREE.MeshBasicMaterial({ color: 0x3de0ff });
-  const matOrb = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x3de0ff, emissiveIntensity: 1.6 });
+  const matMain = new THREE.MeshPhysicalMaterial({ color: 0xf2f2ed, metalness: 1, roughness: .14, clearcoat: 1, clearcoatRoughness: .08 });
+  const matCore = new THREE.MeshPhysicalMaterial({ color: 0xf0f879, metalness: 1, roughness: .08, clearcoat: 1 });
+  const matGlow = new THREE.MeshBasicMaterial({ color: 0xf0f879 });
+  const matOrb = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf0f879, emissiveIntensity: 1.6 });
   const wireMats = [];
 
   const root = new THREE.Group(); scene.add(root);
@@ -95,7 +95,7 @@ export function createLab(canvas, ui) {
   // base rings (floor)
   const floor = new THREE.Group(); floor.position.y = -2.7;
   [2.6, 3.4, 4.4].forEach((r, i) => {
-    const m = new THREE.MeshBasicMaterial({ color: 0x3d7bff, transparent: true, opacity: .5 - i * .13, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicMaterial({ color: 0x6a3bff, transparent: true, opacity: .5 - i * .13, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + .02, 160), m); ring.rotation.x = -Math.PI / 2; floor.add(ring); wireMats.push(m);
   });
   scene.add(floor);
@@ -104,14 +104,14 @@ export function createLab(canvas, ui) {
   const state = { explode: 0, explodeTarget: 0, scrollExplode: 1, btnExplode: false };
   function setMaterial(mode) {
     if (mode === 'chrome') {
-      matMain.color.set(0xcfd8ff); matMain.metalness = 1; matMain.roughness = .14; matMain.emissive.set(0x000000); matMain.emissiveIntensity = 0;
-      matCore.color.set(0x9fb4ff); matCore.metalness = 1; matCore.roughness = .08; matCore.emissive.set(0x000000);
+      matMain.color.set(0xf2f2ed); matMain.metalness = 1; matMain.roughness = .14; matMain.emissive.set(0x000000); matMain.emissiveIntensity = 0;
+      matCore.color.set(0xf0f879); matCore.metalness = 1; matCore.roughness = .08; matCore.emissive.set(0x000000);
     } else if (mode === 'matte') {
-      matMain.color.set(0x7d8fc9); matMain.metalness = .15; matMain.roughness = .8; matMain.emissive.set(0x000000); matMain.emissiveIntensity = 0;
-      matCore.color.set(0xe9edff); matCore.metalness = .1; matCore.roughness = .7; matCore.emissive.set(0x000000);
+      matMain.color.set(0x8e8e8e); matMain.metalness = .15; matMain.roughness = .8; matMain.emissive.set(0x000000); matMain.emissiveIntensity = 0;
+      matCore.color.set(0xf9ffc7); matCore.metalness = .1; matCore.roughness = .7; matCore.emissive.set(0x000000);
     } else {
-      matMain.color.set(0x0a1030); matMain.metalness = .6; matMain.roughness = .3; matMain.emissive.set(0x3d7bff); matMain.emissiveIntensity = 1.5;
-      matCore.color.set(0x0a1030); matCore.metalness = .6; matCore.roughness = .3; matCore.emissive.set(0x8b5cff); matCore.emissiveIntensity = 1.6;
+      matMain.color.set(0x211d1d); matMain.metalness = .6; matMain.roughness = .3; matMain.emissive.set(0x6a3bff); matMain.emissiveIntensity = 1.5;
+      matCore.color.set(0x211d1d); matCore.metalness = .6; matCore.roughness = .3; matCore.emissive.set(0x5915ff); matCore.emissiveIntensity = 1.6;
     }
     matMain.needsUpdate = matCore.needsUpdate = true;
   }
@@ -200,7 +200,7 @@ export function createLab(canvas, ui) {
   }
 
   canvas.addEventListener('pointerdown', () => ui && ui.onFirstDrag && ui.onFirstDrag(), { once: true });
-  setLight('#3d7bff');
+  setLight('#6a3bff');
 
   return { loadModel, showGyro, frame, setMaterial, setLight, setWire, setSpin, setExplode, setScrollExplode, resize, controls, camera };
 }

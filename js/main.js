@@ -1,6 +1,6 @@
-import { createStage } from './scene.js?v=4';
-import { createLab } from './lab.js?v=4';
-import { createCollab } from './collab.js?v=4';
+import { createStage } from './scene.js?v=5';
+import { createLab } from './lab.js?v=5';
+import { createCollab } from './collab.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

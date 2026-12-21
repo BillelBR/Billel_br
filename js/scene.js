@@ -80,7 +80,7 @@ void main(){
 const rnd = (a, b) => a + Math.random() * (b - a);
 const lerp = (a, b, k) => a + (b - a) * k;
 
-function edgeLines(geo, color = 0x3de0ff, opacity = .85) {
+function edgeLines(geo, color = 0xf0f879, opacity = .85) {
   return new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
 }
 const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, metalness: .25, roughness: .35, ...extra });
@@ -89,9 +89,9 @@ const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, metal
 function buildWeb() {
   const g = new THREE.Group(), floats = [];
   const frameGeo = new THREE.BoxGeometry(3.4, 2.3, .14);
-  g.add(new THREE.Mesh(frameGeo, new THREE.MeshPhysicalMaterial({ color: 0x18224d, metalness: .3, roughness: .22, clearcoat: 1, transparent: true, opacity: .93 })));
+  g.add(new THREE.Mesh(frameGeo, new THREE.MeshPhysicalMaterial({ color: 0x2a2525, metalness: .3, roughness: .22, clearcoat: 1, transparent: true, opacity: .93 })));
   g.add(edgeLines(frameGeo));
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(3.4, .32, .16), std(0x1b2550)); bar.position.y = 1.0; g.add(bar);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(3.4, .32, .16), std(0x363232)); bar.position.y = 1.0; g.add(bar);
   [[-1.45, 0xff5f57], [-1.27, 0xfebc2e], [-1.09, 0x28c840]].forEach(([x, c]) => {
     const d = new THREE.Mesh(new THREE.SphereGeometry(.06, 16, 16), new THREE.MeshBasicMaterial({ color: c })); d.position.set(x, 1.0, .1); g.add(d);
   });
@@ -99,12 +99,12 @@ function buildWeb() {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std(color, { emissive: color, emissiveIntensity: emissive }));
     m.position.set(x, y, z); m.userData = { z0: z, ph: rnd(0, 6.28) }; g.add(m); floats.push(m); return m;
   };
-  add(1.8, .17, .06, -.65, .52, .22, 0x3de0ff, 1.5);
-  add(1.25, .1, .05, -.9, .26, .2, 0x8aa0d8, .2);
-  add(.95, .1, .05, -1.02, .08, .2, 0x8aa0d8, .2);
-  add(.9, .36, .07, -1.0, -.32, .3, 0x2f6bff, 1.3);
-  add(1.05, 1.0, .09, .95, -.02, .32, 0x8b5cff, 1.0);
-  [-1.1, 0, 1.1].forEach((x, i) => add(.9, .46, .06, x, -.82, .2 + i * .03, [0x243478, 0x2c418f, 0x243478][i], .45));
+  add(1.8, .17, .06, -.65, .52, .22, 0xf0f879, 1.5);
+  add(1.25, .1, .05, -.9, .26, .2, 0xb2b2b2, .2);
+  add(.95, .1, .05, -1.02, .08, .2, 0xb2b2b2, .2);
+  add(.9, .36, .07, -1.0, -.32, .3, 0x5915ff, 1.3);
+  add(1.05, 1.0, .09, .95, -.02, .32, 0x5915ff, 1.0);
+  [-1.1, 0, 1.1].forEach((x, i) => add(.9, .46, .06, x, -.82, .2 + i * .03, [0x363232, 0x4a4444, 0x363232][i], .45));
   g.userData.floats = floats;
   return g;
 }
@@ -112,20 +112,20 @@ function buildWeb() {
 /* ── shape 2: SaaS — stacked layers + live bar chart ── */
 function buildSaas() {
   const g = new THREE.Group(), slabs = [], bars = [];
-  const cols = [0x1a2150, 0x1f3a8a, 0x2f6bff, 0x0f1630];
+  const cols = [0x2a2525, 0x3c1bb3, 0x5915ff, 0x1a1717];
   for (let i = 0; i < 4; i++) {
     const geo = new THREE.BoxGeometry(3.1, .1, 2.1);
     const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: cols[i], metalness: .4, roughness: .2, clearcoat: 1, transparent: true, opacity: .9 }));
     m.position.y = (i - 1.5) * .62; m.userData.y0 = m.position.y; m.userData.ph = i * 1.1;
-    m.add(edgeLines(geo, 0x3de0ff, .75)); g.add(m); slabs.push(m);
+    m.add(edgeLines(geo, 0xf0f879, .75)); g.add(m); slabs.push(m);
     for (let k = 0; k < 3; k++) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(.7, .04, .5), std(0x8aa0d8, { emissive: 0x3de0ff, emissiveIntensity: .12 }));
+      const c = new THREE.Mesh(new THREE.BoxGeometry(.7, .04, .5), std(0xb2b2b2, { emissive: 0xf0f879, emissiveIntensity: .12 }));
       c.position.set(-1 + k * .95, .07, -.55); m.add(c);
     }
   }
   const top = slabs[3];
   for (let i = 0; i < 7; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(.24, 1, .24), std(i % 2 ? 0x3de0ff : 0x8b5cff, { emissive: i % 2 ? 0x3de0ff : 0x8b5cff, emissiveIntensity: .7 }));
+    const b = new THREE.Mesh(new THREE.BoxGeometry(.24, 1, .24), std(i % 2 ? 0xf0f879 : 0x5915ff, { emissive: i % 2 ? 0xf0f879 : 0x5915ff, emissiveIntensity: .7 }));
     b.position.set(-1.1 + i * .37, 0, .4); b.userData.ph = i * .7; top.add(b); bars.push(b);
   }
   g.rotation.x = .38;
@@ -136,8 +136,8 @@ function buildSaas() {
 /* ── shape 3: 3D — a glossy torus knot ── */
 function buildKnot() {
   const g = new THREE.Group();
-  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(.95, .3, 280, 42, 2, 3), new THREE.MeshPhysicalMaterial({ color: 0x2f6bff, metalness: 1, roughness: .13, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.5 }));
-  const wire = new THREE.Mesh(new THREE.TorusKnotGeometry(.95, .3, 120, 14, 2, 3), new THREE.MeshBasicMaterial({ color: 0x3de0ff, wireframe: true, transparent: true, opacity: .22 }));
+  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(.95, .3, 280, 42, 2, 3), new THREE.MeshPhysicalMaterial({ color: 0x5915ff, metalness: 1, roughness: .13, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.5 }));
+  const wire = new THREE.Mesh(new THREE.TorusKnotGeometry(.95, .3, 120, 14, 2, 3), new THREE.MeshBasicMaterial({ color: 0xf0f879, wireframe: true, transparent: true, opacity: .22 }));
   wire.scale.setScalar(1.14);
   g.add(knot, wire); g.userData = { knot, wire };
   return g;
@@ -147,20 +147,20 @@ function buildKnot() {
 function buildDesign() {
   const g = new THREE.Group();
   const P = [new THREE.Vector3(-1.5, -.8, 0), new THREE.Vector3(-.6, 1.6, .2), new THREE.Vector3(.6, -1.7, -.2), new THREE.Vector3(1.5, .9, 0)];
-  const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x3de0ff, emissiveIntensity: 1.4, roughness: .3 });
+  const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf0f879, emissiveIntensity: 1.4, roughness: .3 });
   const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CubicBezierCurve3(...P), 120, .045, 10), tubeMat);
   g.add(tube);
   const board = new THREE.BoxGeometry(3.6, 2.6, .01);
-  g.add(edgeLines(board, 0x8aa0d8, .45));
+  g.add(edgeLines(board, 0xb2b2b2, .45));
   const anchorMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const a0 = new THREE.Mesh(new THREE.BoxGeometry(.18, .18, .18), anchorMat), a3 = a0.clone();
-  const hMat = new THREE.MeshBasicMaterial({ color: 0x8b5cff });
+  const hMat = new THREE.MeshBasicMaterial({ color: 0x5915ff });
   const h1 = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 16), hMat), h2 = h1.clone();
-  const lineMat = new THREE.LineBasicMaterial({ color: 0x8b5cff, transparent: true, opacity: .8 });
+  const lineMat = new THREE.LineBasicMaterial({ color: 0x5915ff, transparent: true, opacity: .8 });
   const l1 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P[0], P[1]]), lineMat);
   const l2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P[3], P[2]]), lineMat);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 16), new THREE.MeshBasicMaterial({ color: 0xff9d4d }));
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, .012, 8, 120), new THREE.MeshBasicMaterial({ color: 0x3de0ff, transparent: true, opacity: .35 }));
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfe572a }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, .012, 8, 120), new THREE.MeshBasicMaterial({ color: 0xf0f879, transparent: true, opacity: .35 }));
   ring.position.z = -.3;
   g.add(a0, a3, h1, h2, l1, l2, dot, ring);
   g.userData = { P, tube, a0, a3, h1, h2, l1, l2, dot, ring, tubeMat };
@@ -187,8 +187,8 @@ export function createStage(canvas, { reduced = false } = {}) {
   scene.environmentIntensity = .55;
   scene.add(new THREE.AmbientLight(0xffffff, .3));
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 4, 5); scene.add(key);
-  const pc = new THREE.PointLight(0x3de0ff, 55, 14); pc.position.set(-4, -1, 3); scene.add(pc);
-  const pv = new THREE.PointLight(0x8b5cff, 55, 14); pv.position.set(4, -3, 2); scene.add(pv);
+  const pc = new THREE.PointLight(0xf0f879, 55, 14); pc.position.set(-4, -1, 3); scene.add(pc);
+  const pv = new THREE.PointLight(0x5915ff, 55, 14); pv.position.set(4, -3, 2); scene.add(pv);
 
   const rig = new THREE.Group(); scene.add(rig);
 
@@ -198,11 +198,11 @@ export function createStage(canvas, { reduced = false } = {}) {
     vertexShader: BLOB_VERT, fragmentShader: BLOB_FRAG,
     uniforms: {
       uTime: { value: 0 }, uAmp: { value: .17 }, uPulse: { value: 0 }, uMDir: { value: new THREE.Vector3(0, 0, 1) }, uMStr: { value: 0 },
-      uC1: { value: new THREE.Color(0x141c78) }, uC2: { value: new THREE.Color(0x8b5cff) }, uC3: { value: new THREE.Color(0x3de0ff) }
+      uC1: { value: new THREE.Color(0x3a0fb8) }, uC2: { value: new THREE.Color(0x5915ff) }, uC3: { value: new THREE.Color(0xf0f879) }
     }
   });
   const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1.45, reduced ? 24 : 48), blobMat);
-  const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.95, 2), new THREE.MeshBasicMaterial({ color: 0x4d7cff, wireframe: true, transparent: true, opacity: .2 }));
+  const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.95, 2), new THREE.MeshBasicMaterial({ color: 0xf2f2ed, wireframe: true, transparent: true, opacity: .2 }));
   core.add(blob, wire);
 
   // shapes
@@ -217,7 +217,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     pos[i * 3] = r * Math.sin(ph) * Math.cos(th); pos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th); pos[i * 3 + 2] = r * Math.cos(ph) - 2;
   }
   const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: .035, color: 0x9fbaff, transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: .035, color: 0xf2f2ed, transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(points);
 
   // state
