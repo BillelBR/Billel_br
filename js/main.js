@@ -126,7 +126,6 @@ intro
   .from('#nav', { yPercent: -160, opacity: 0, duration: 1, ease: 'power3.out' }, '-=.45')
   .to('.hero-title .ln > span', { yPercent: 0, duration: 1.3, stagger: .13 }, '-=.75')
   .to('.hero .reveal', { opacity: 1, y: 0, duration: 1, stagger: .1, ease: 'power3.out' }, '-=.95')
-  .from('.hero-meta', { opacity: 0, y: 14, duration: .8 }, '-=1.1')
   .add(() => {
     if (lenis) lenis.start(); else document.documentElement.style.overflow = '';
     ScrollTrigger.refresh();
@@ -178,7 +177,32 @@ zone('#home', 'home', 'top 60%', 'bottom 60%');
 const mq = gsap.to('#marqueeTrack', { xPercent: -50, repeat: -1, duration: 30, ease: 'none' });
 let mqDir = 1, mqBoost = 0;
 if (lenis) lenis.on('scroll', e => { mqDir = e.direction >= 0 ? 1 : -1; mqBoost = Math.min(Math.abs(e.velocity) * .35, 6); stage && stage.kick(e.velocity); });
-gsap.ticker.add(() => { mqBoost *= .93; mq.timeScale(mqDir * (1 + mqBoost)); });
+let mqDrag = false, mqKick = 0;
+gsap.ticker.add(() => { mqBoost *= .93; mqKick *= .94; mq.timeScale(mqDrag ? 0 : mqDir * (1 + mqBoost) + mqKick); });
+
+/* the marquee can be grabbed and moved with the mouse; let go and it keeps its momentum, then drifts on */
+const mqEl = $('.marquee');
+if (fine) {
+  mqEl.dataset.cursor = 'Drag';
+  let lastX = 0, lastT = 0, vel = 0;
+  const setW = () => $('.marquee-set', mqEl).offsetWidth;
+  mqEl.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    mqDrag = true; lastX = e.clientX; lastT = performance.now(); vel = 0; mqKick = 0;
+    mqEl.classList.add('is-drag'); mqEl.setPointerCapture(e.pointerId);
+  });
+  mqEl.addEventListener('pointermove', e => {
+    if (!mqDrag) return;
+    const now = performance.now(), dx = e.clientX - lastX, d = mq.duration();
+    const dT = -dx / setW() * d;                       // dragging left moves the marquee forward in time
+    let t = (mq.time() + dT) % d; if (t < 0) t += d; mq.time(t);
+    vel = lerpN(vel, dT / Math.max((now - lastT) / 1000, .008), .4);
+    lastX = e.clientX; lastT = now;
+  });
+  const drop = () => { if (!mqDrag) return; mqDrag = false; mqKick = Math.max(-14, Math.min(14, vel)) - mqDir; mqEl.classList.remove('is-drag'); };
+  mqEl.addEventListener('pointerup', drop); mqEl.addEventListener('pointercancel', drop);
+}
+function lerpN(a, b, k) { return a + (b - a) * k; }
 
 /* ───────── statement: words light up on scroll ───────── */
 const words = splitWords($('#statementText'));
@@ -233,6 +257,22 @@ const pinWork = ScrollTrigger.create({
     const el = $('#workNum'); if (el.textContent !== pad2(n)) el.textContent = pad2(n);
   }
 });
+/* the gallery can also be dragged sideways with the mouse: the drag drives the page scroll that drives the gallery */
+if (fine) {
+  let wd = false, wx = 0, moved = 0;
+  track.addEventListener('pointerdown', e => { if (e.button !== 0 || !pinWork.isActive) return; wd = true; wx = e.clientX; moved = 0; });
+  addEventListener('pointermove', e => {
+    if (!wd) return;
+    const dx = e.clientX - wx; wx = e.clientX; moved += Math.abs(dx);
+    if (moved < 6) return;
+    track.classList.add('is-drag');
+    if (lenis) lenis.scrollTo(lenis.scroll - dx, { immediate: true }); else scrollBy(0, -dx);
+  });
+  const end = () => { wd = false; track.classList.remove('is-drag'); };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  track.addEventListener('click', e => { if (moved >= 6) { e.preventDefault(); e.stopPropagation(); } moved = 0; }, true);
+  track.addEventListener('dragstart', e => e.preventDefault());
+}
 $$('.pimg', track).forEach(img => {
   gsap.fromTo(img, { xPercent: 0 }, { xPercent: -14, ease: 'none', scrollTrigger: { trigger: img.closest('.card'), containerAnimation: workTween, start: 'left right', end: 'right left', scrub: true } });
 });
