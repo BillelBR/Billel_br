@@ -1,6 +1,6 @@
-import { createStage } from './scene.js?v=7';
-import { createLab } from './lab.js?v=7';
-import { createCollab } from './collab.js?v=7';
+import { createStage } from './scene.js?v=8';
+import { createLab } from './lab.js?v=8';
+import { createCollab } from './collab.js?v=8';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -311,27 +311,68 @@ if (lab) {
   toggle('#btnSpin', on => lab.setSpin(on));
   toggle('#btnWire', on => lab.setWire(on));
   toggle('#btnExplode', on => lab.setExplode(on));
-  /* bring your own model (.glb from Blender), by button or by dropping it on the viewer */
-  const note = $('#labNote'), noteDefault = note.innerHTML, stage3 = $('#labStage'), fileIn = $('#glbFile');
-  const gyroOnly = $$('[data-gyro]');
+  /* bring your own model (.glb), by the drop zone, or by dropping it on the viewer */
+  const note = $('#labNote'), noteDefault = note.innerHTML, stage3 = $('#labStage'), fileIn = $('#glbFile'), dz = $('#dropzone'), info = $('#labInfo');
+  const gyroOnly = $$('[data-gyro]'), customOnly = $$('[data-custom]');
   const say = (msg, err) => { note.textContent = msg; note.classList.toggle('is-err', !!err); };
-  const modelBtns = on => { $('#btnGyro').classList.toggle('is-on', !on); $('#btnGyro').setAttribute('aria-pressed', String(!on)); gyroOnly.forEach(el => el.classList.toggle('is-off', on)); };
+  const modelBtns = on => {
+    $('#btnGyro').classList.toggle('is-on', !on); $('#btnGyro').setAttribute('aria-pressed', String(!on));
+    gyroOnly.forEach(el => el.classList.toggle('is-off', on)); customOnly.forEach(el => { el.hidden = !on; });
+  };
+  const pick = sel => { const b = $(sel); if (b && !b.classList.contains('is-on')) b.click(); };
+  const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
   async function useFile(file) {
     if (!file) return;
-    say('Reading ' + file.name + '…');
+    dz.classList.add('is-busy'); say('Reading ' + file.name + '…');
     try {
       const r = await lab.loadModel(file);
       modelBtns(true); $('#labName').textContent = r.name.toUpperCase() + ' · YOUR MODEL'; $('#labHint').classList.add('is-gone');
-      say('Showing ' + r.name + '. Drag to orbit; wireframe and light work on it. It never left your browser.');
+      info.hidden = false; info.innerHTML = '<span>' + fmt(r.tris) + ' triangles</span><span>' + r.meshes + ' meshes</span><span>' + r.textures + ' textures</span>';
+      pick('[data-look="original"]'); pick('[data-light="#f2f2ed"]');       // neutral light so the model keeps its own colours
+      say('Showing ' + r.name + ' with its own colours and textures. Drag to orbit; use + / − to zoom, or open full screen.');
       if ($('#btnExplode').classList.contains('is-on')) $('#btnExplode').click();
     } catch (e) { say(e.message, true); }
+    dz.classList.remove('is-busy');
   }
-  $('#btnLoad').addEventListener('click', () => fileIn.click());
+  dz.addEventListener('click', () => fileIn.click());
+  dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+  fileIn.addEventListener('click', e => e.stopPropagation());
   fileIn.addEventListener('change', () => { useFile(fileIn.files[0]); fileIn.value = ''; });
-  $('#btnGyro').addEventListener('click', () => { lab.showGyro(); modelBtns(false); $('#labName').textContent = 'GYRO CORE · LIVE WEBGL'; note.innerHTML = noteDefault; note.classList.remove('is-err'); });
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('is-over'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('is-over')));
+  $('#btnGyro').addEventListener('click', () => {
+    lab.showGyro(); modelBtns(false); info.hidden = true; $('#labName').textContent = 'GYRO CORE · LIVE WEBGL'; note.innerHTML = noteDefault; note.classList.remove('is-err'); pick('[data-light="#6a3bff"]');
+  });
+  group('[data-look]', 'look', v => lab.setLook(v));
   ['dragenter', 'dragover'].forEach(ev => stage3.addEventListener(ev, e => { e.preventDefault(); stage3.classList.add('is-drop'); }));
   ['dragleave', 'drop'].forEach(ev => stage3.addEventListener(ev, e => { e.preventDefault(); stage3.classList.remove('is-drop'); }));
   stage3.addEventListener('drop', e => useFile(e.dataTransfer.files[0]));
+
+  /* view tools: zoom, reset, snapshot, full screen */
+  const ctrl = $('.lab-ctrl'), fsBtn = $('[data-tool="fs"]');
+  let fsOn = false;
+  function setFs(on) {
+    fsOn = on; stage3.classList.toggle('is-fs', on);
+    if (on) stage3.appendChild(ctrl); else $('.lab-copy').insertBefore(ctrl, note);
+    stage3.toggleAttribute('data-lenis-prevent', on);
+    fsBtn.classList.toggle('is-on', on); fsBtn.setAttribute('aria-pressed', String(on));
+    fsBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); fsBtn.title = on ? 'Exit full screen (Esc)' : 'Full screen';
+    $('#labHint').textContent = on ? 'Scroll to zoom · right-drag to move · Esc to exit' : 'Drag to rotate · drop a .glb';
+    lab.setFullscreenMode(on); if (lenis) { on ? lenis.stop() : lenis.start(); }
+    if (!on) stage3.scrollIntoView({ block: 'center' });
+  }
+  async function toggleFs() {
+    if (!fsOn) { try { if (stage3.requestFullscreen) await stage3.requestFullscreen(); } catch (e) { /* falls back to the in-page full view */ } setFs(true); }
+    else { if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) { /* ignore */ } } setFs(false); }
+  }
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fsOn) setFs(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && fsOn && !document.fullscreenElement) setFs(false); });
+  $$('.lab-tools button').forEach(b => b.addEventListener('click', async () => {
+    const t = b.dataset.tool;
+    if (t === 'in') lab.zoom(.78); else if (t === 'out') lab.zoom(1.28); else if (t === 'reset') lab.resetView();
+    else if (t === 'fs') toggleFs();
+    else if (t === 'snap') { const ok = await lab.snapshot(); say(ok ? 'Saved billel-3d-lab.png to your downloads.' : 'Could not save the image.', !ok); }
+  }));
   ScrollTrigger.create({
     trigger: '#labStage', start: 'top 96%', end: 'center 52%', scrub: true,
     onUpdate: s => lab.setScrollExplode(1 - s.progress)
@@ -418,7 +459,7 @@ if (fine && !reduced) {
   const rx = gsap.quickTo(ring, 'x', { duration: .55, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: .55, ease: 'power3' });
   addEventListener('pointermove', e => { cur.classList.add('is-on'); dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
   document.addEventListener('pointerover', e => {
-    const c = e.target.closest('[data-cursor]');
+    const c = e.target.closest('.lab-tools,.lab-ctrl,.dropzone') ? null : e.target.closest('[data-cursor]');
     if (c) { label.textContent = c.dataset.cursor; cur.classList.add('is-view'); gsap.to(ring, { scale: 1.9, duration: .4, ease: 'power3.out' }); }
     else if (e.target.closest('a,button,input,textarea')) { cur.classList.add('is-link'); gsap.to(ring, { scale: 1.35, duration: .3 }); }
   });

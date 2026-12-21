@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -25,7 +25,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module" src="js/main.js?v=8"></script>
 <noscript><style>#loader{display:none}</style></noscript>
 </head>
 <body>
@@ -352,8 +352,16 @@
       <div class="lab-ctrl" role="group" aria-label="3D controls">
         <div class="ctrl-row"><span>Model</span>
           <button class="chip-btn is-on" id="btnGyro" aria-pressed="true">Gyro Core</button>
-          <button class="chip-btn" id="btnLoad">Load a .glb from Blender</button>
+        </div>
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a .glb model from your computer">
+          <span class="dz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4.5 4.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+          <span class="dz-txt"><b>Drop your .glb here</b><small>or click to choose a file · up to 40 MB · stays in your browser</small></span>
+          <i class="dz-btn">Choose file</i>
           <input type="file" id="glbFile" accept=".glb,model/gltf-binary" hidden>
+        </div>
+        <div class="ctrl-row" data-custom hidden><span>Look</span>
+          <button class="chip-btn is-on" data-look="original" aria-pressed="true">Original</button>
+          <button class="chip-btn" data-look="clay" aria-pressed="false">Clay</button>
         </div>
         <div class="ctrl-row" data-gyro><span>Material</span>
           <button class="chip-btn is-on" data-mat="chrome" aria-pressed="true">Chrome</button>
@@ -372,11 +380,19 @@
           <button class="swatch" data-light="#fe572a" style="--c:#fe572a" aria-label="Orange light" aria-pressed="false"></button>
         </div>
       </div>
-      <p class="lab-note" id="labNote" role="status">Drop a <b>.glb</b> exported from Blender onto the viewer. It stays in your browser; nothing is uploaded.</p>
+      <p class="lab-note" id="labNote" role="status">Exported from Blender or downloaded from anywhere: .glb files open here, colours and textures included. Zoom with the + / − buttons, or Ctrl + scroll. In full screen, scroll zooms and right-drag moves.</p>
     </div>
     <div class="lab-stage" id="labStage" data-cursor="Drag">
       <canvas id="labCanvas" aria-label="Interactive 3D model, drag to rotate" role="img"></canvas>
       <div class="lab-hud" aria-hidden="true"><span id="labName">GYRO CORE · LIVE WEBGL</span><span id="labFps">— fps</span></div>
+      <div class="lab-tools" role="toolbar" aria-label="View tools">
+        <button type="button" data-tool="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" data-tool="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button type="button" data-tool="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4.3h4.3"/></svg></button>
+        <button type="button" data-tool="snap" aria-label="Save a PNG of this view" title="Save as PNG"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.2-2h5.6L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
+        <button type="button" data-tool="fs" aria-label="Full screen" aria-pressed="false" title="Full screen"><svg class="i-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+      </div>
+      <div class="lab-info" id="labInfo" hidden></div>
       <div class="lab-hint" id="labHint" aria-hidden="true">Drag to rotate · drop a .glb</div>
       <p class="lab-fallback" id="labFallback" hidden>Your browser couldn't start WebGL, so the 3D lab is off. The rest of the site works as usual.</p>
     </div>

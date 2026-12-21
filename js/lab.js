@@ -4,6 +4,69 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+/* ── Many models (Sketchfab downloads, older exporters) use KHR_materials_pbrSpecularGlossiness. Three.js dropped
+   it, so those models show up grey, with no colours or textures. This plugin reads it and converts it to the
+   metal/roughness model per pixel (the Khronos conversion), so the original colours and textures come back. ── */
+const SG = 'KHR_materials_pbrSpecularGlossiness';
+class SpecGlossPlugin {
+  constructor(parser) { this.parser = parser; this.name = SG; }
+  getMaterialType(i) { const d = this.parser.json.materials[i]; return d.extensions && d.extensions[SG] ? THREE.MeshPhysicalMaterial : null; }
+  async extendMaterialParams(i, params) {
+    const d = this.parser.json.materials[i], ext = d.extensions && d.extensions[SG];
+    if (!ext) return;
+    const df = ext.diffuseFactor || [1, 1, 1, 1];
+    params.color = new THREE.Color().setRGB(df[0], df[1], df[2], THREE.LinearSRGBColorSpace);
+    params.opacity = df[3];
+    const jobs = [];
+    if (ext.diffuseTexture) jobs.push(this.parser.assignTexture(params, 'map', ext.diffuseTexture, THREE.SRGBColorSpace));
+    if (ext.specularGlossinessTexture) jobs.push(this.parser.assignTexture(params, 'specularColorMap', ext.specularGlossinessTexture, THREE.SRGBColorSpace));
+    await Promise.all(jobs);
+    params.metalness = 0; params.roughness = 1;
+    params.userData = { sg: { spec: ext.specularFactor || [1, 1, 1], gloss: ext.glossinessFactor === undefined ? 1 : ext.glossinessFactor } };
+  }
+}
+const SG_GLSL = `
+uniform vec3 sgSpec; uniform float sgGloss;
+float sgMet = 0.0; float sgRough = 1.0;
+float sgBright(vec3 c){ return sqrt(0.299*c.r*c.r + 0.587*c.g*c.g + 0.114*c.b*c.b); }
+float sgSolve(float diff, float spec, float oneMinus){
+  const float de = 0.04;
+  if (spec < de) return 0.0;
+  float b = diff * oneMinus / (1.0 - de) + spec - 2.0 * de;
+  float c = de - spec;
+  float D = max(b*b - 4.0*de*c, 0.0);
+  return clamp((-b + sqrt(D)) / (2.0*de), 0.0, 1.0);
+}`;
+const SG_APPLY = `
+{
+  vec4 sgTex = vec4(1.0);
+  #ifdef USE_SPECULAR_COLORMAP
+    sgTex = texture2D(specularColorMap, vSpecularColorMapUv);
+  #endif
+  vec3 sgS = sgSpec * sgTex.rgb; float sgG = sgGloss * sgTex.a;
+  vec3 sgD = diffuseColor.rgb;
+  float oneMinus = 1.0 - max(max(sgS.r, sgS.g), sgS.b);
+  sgMet = sgSolve(sgBright(sgD), sgBright(sgS), oneMinus);
+  vec3 fromD = sgD * (oneMinus / (1.0 - 0.04) / max(1.0 - sgMet, 1e-4));
+  vec3 fromS = (sgS - 0.04 * (1.0 - sgMet)) * (1.0 / max(sgMet, 1e-4));
+  diffuseColor.rgb = mix(fromD, fromS, sgMet * sgMet);
+  sgRough = 1.0 - sgG;
+}`;
+function patchSpecGloss(mat) {
+  const sg = mat.userData && mat.userData.sg; if (!sg) return;
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.sgSpec = { value: new THREE.Vector3(...sg.spec) };
+    sh.uniforms.sgGloss = { value: sg.gloss };
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', SG_GLSL + '\nvoid main() {')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n' + SG_APPLY)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(sgRough, 0.04, 1.0);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = sgMet;');
+  };
+  mat.customProgramCacheKey = () => 'sg' + (mat.specularColorMap ? 1 : 0);
+  mat.needsUpdate = true;
+}
+
 export function createLab(canvas, ui) {
   let renderer;
   try {
@@ -28,6 +91,7 @@ export function createLab(canvas, ui) {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = .07;
   controls.enablePan = false; controls.enableZoom = false;
+  controls.minDistance = 3; controls.maxDistance = 24; controls.zoomSpeed = .8;
   controls.minPolarAngle = .35; controls.maxPolarAngle = 2.5;
   controls.autoRotate = true; controls.autoRotateSpeed = 1.4;
   canvas.style.touchAction = 'pan-y'; // let the page scroll vertically on touch screens
@@ -122,7 +186,14 @@ export function createLab(canvas, ui) {
   let wireOn = false;
   function setWire(on) {
     wireOn = on; matMain.wireframe = matCore.wireframe = on;
-    if (custom) custom.mats.forEach(m => { m.wireframe = on; });
+    if (custom) { custom.mats.forEach(m => { m.wireframe = on; }); clayMat.wireframe = on; }
+  }
+  // "Original" keeps the model's own colours and textures; "Clay" shows the shape only
+  const clayMat = new THREE.MeshStandardMaterial({ color: 0xd8d5cc, roughness: .62, metalness: 0 });
+  function setLook(mode) {
+    if (!custom) return;
+    custom.look = mode;
+    custom.meshes.forEach(m => { m.material = mode === 'clay' ? clayMat : custom.orig.get(m); });
   }
   function setSpin(on) { controls.autoRotate = on; }
   function setExplode(on) { state.btnExplode = on; }
@@ -133,6 +204,7 @@ export function createLab(canvas, ui) {
   const floorY = floor.position.y;
   function clearCustom() {
     if (!custom) return;
+    custom.meshes.forEach(m => { m.material = custom.orig.get(m); });   // so the originals are freed, not the clay
     scene.remove(custom.wrap);
     custom.wrap.traverse(o => {
       if (o.geometry) o.geometry.dispose();
@@ -140,20 +212,30 @@ export function createLab(canvas, ui) {
     });
     custom = null;
   }
-  function showGyro() { clearCustom(); root.visible = true; floor.position.y = floorY; setWire(wireOn); }
+  function showGyro() { clearCustom(); root.visible = true; floor.position.y = floorY; setWire(wireOn); resetView(true); }
   async function loadModel(file) {
     if (!/\.glb$/i.test(file.name)) throw new Error('Use a .glb file. In Blender: File → Export → glTF 2.0 → format: glTF Binary.');
     if (file.size > 40 * 1024 * 1024) throw new Error('That file is over 40 MB. Export a lighter version (fewer polygons, smaller textures).');
     const buf = await file.arrayBuffer();
     let gltf;
-    try { gltf = await new Promise((res, rej) => new GLTFLoader().parse(buf, '', res, rej)); }
+    try { const loader = new GLTFLoader(); loader.register(p => new SpecGlossPlugin(p)); gltf = await new Promise((res, rej) => loader.parse(buf, '', res, rej)); }
     catch (e) {
       const m = String(e && e.message || e);
       throw new Error(/draco|meshopt/i.test(m) ? 'This file uses mesh compression I do not decode here. Export again with compression turned off.' : 'I could not read that file as a glTF binary.');
     }
     clearCustom();
-    const obj = gltf.scene, mats = new Set();
-    obj.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { m.wireframe = wireOn; mats.add(m); }); });
+    const obj = gltf.scene, mats = new Set(), meshes = [], orig = new Map(), texs = new Set();
+    let tris = 0;
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    obj.traverse(o => {
+      if (!o.isMesh) return;
+      meshes.push(o); orig.set(o, o.material);
+      const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+      [].concat(o.material).forEach(m => {
+        patchSpecGloss(m); m.wireframe = wireOn; mats.add(m);
+        Object.values(m).forEach(v => { if (v && v.isTexture) { v.anisotropy = maxAniso; texs.add(v); } });
+      });
+    });
     const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     const longest = Math.max(size.x, size.y, size.z);
     if (!isFinite(longest) || longest <= 0) throw new Error('That file has no visible geometry.');
@@ -162,9 +244,41 @@ export function createLab(canvas, ui) {
     scene.add(wrap);
     root.visible = false;
     floor.position.y = -(size.y * wrap.scale.x) / 2 - .25;
-    custom = { wrap, mats: [...mats] };
-    return { name: file.name };
+    custom = { wrap, mats: [...mats], meshes, orig, look: 'original' };
+    clayMat.wireframe = wireOn;
+    resetView(true);
+    return { name: file.name, tris: Math.round(tris), meshes: meshes.length, textures: texs.size };
   }
+
+  /* ── view: zoom, reset, snapshot, fullscreen ── */
+  const HOME = new THREE.Vector3(5.6, 3, 8.8);
+  let zoomTo = null, resetAnim = false, fsMode = false;
+  function zoom(f) {
+    resetAnim = false;
+    const d = camera.position.distanceTo(controls.target);
+    zoomTo = Math.min(controls.maxDistance, Math.max(controls.minDistance, (zoomTo || d) * f));
+  }
+  function resetView(instant) {
+    zoomTo = null;
+    if (instant) { camera.position.copy(HOME); controls.target.set(0, 0, 0); controls.update(); resetAnim = false; } else resetAnim = true;
+  }
+  function stopAnim() { zoomTo = null; resetAnim = false; }
+  function snapshot() {
+    renderer.render(scene, camera);
+    return new Promise(res => canvas.toBlob(b => {
+      if (!b) return res(false);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'billel-3d-lab.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); res(true);
+    }, 'image/png'));
+  }
+  function setFullscreenMode(on) {            // in fullscreen: wheel zoom + right-drag pan, no page scroll to protect
+    fsMode = on; controls.enablePan = on; controls.enableZoom = on;
+    canvas.style.touchAction = on ? 'none' : 'pan-y';
+    controls.minPolarAngle = on ? 0 : .35; controls.maxPolarAngle = on ? Math.PI : 2.5;
+    if (!on) controls.enableZoom = false;
+  }
+  canvas.addEventListener('wheel', e => { if (!fsMode) controls.enableZoom = e.ctrlKey; }, { capture: true, passive: true });
+  canvas.addEventListener('pointerdown', stopAnim);
 
   function resize() {
     const w = canvas.clientWidth || 600, h = canvas.clientHeight || 600;
@@ -192,6 +306,16 @@ export function createLab(canvas, ui) {
     bladeGrp.rotation.y += dt * .5 * (1 + ee * 2);
     orbiters.forEach(o => { o.holder.rotation.y += dt * o.speed; });
 
+    if (zoomTo !== null) {
+      const d = camera.position.distanceTo(controls.target), nd = d + (zoomTo - d) * (1 - Math.pow(.0008, dt));
+      camera.position.sub(controls.target).setLength(nd).add(controls.target);
+      if (Math.abs(nd - zoomTo) < .02) zoomTo = null;
+    }
+    if (resetAnim) {
+      const k = 1 - Math.pow(.001, dt);
+      camera.position.lerp(HOME, k); controls.target.lerp(new THREE.Vector3(), k);
+      if (camera.position.distanceTo(HOME) < .02) resetAnim = false;
+    }
     controls.update(dt);
     renderer.render(scene, camera);
 
@@ -202,5 +326,5 @@ export function createLab(canvas, ui) {
   canvas.addEventListener('pointerdown', () => ui && ui.onFirstDrag && ui.onFirstDrag(), { once: true });
   setLight('#6a3bff');
 
-  return { loadModel, showGyro, frame, setMaterial, setLight, setWire, setSpin, setExplode, setScrollExplode, resize, controls, camera };
+  return { loadModel, showGyro, frame, setMaterial, setLook, setLight, setWire, setSpin, setExplode, setScrollExplode, zoom, resetView, snapshot, setFullscreenMode, resize, controls, camera };
 }
